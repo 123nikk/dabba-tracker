@@ -544,16 +544,576 @@
         transition: none;
       }
     }
+    body.intro-open {
+      overflow: hidden;
+    }
+    .intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      color: #fff7ed;
+      background:
+        radial-gradient(circle at 50% 24%, rgba(251, 191, 36, 0.28), transparent 24rem),
+        radial-gradient(circle at 12% 88%, rgba(190, 24, 93, 0.28), transparent 19rem),
+        radial-gradient(circle at 88% 78%, rgba(180, 83, 9, 0.32), transparent 21rem),
+        linear-gradient(160deg, #3b0a12 0%, #6b1120 38%, #7c2d12 72%, #2c0a0a 100%);
+      transition: opacity 0.55s ease, visibility 0.55s ease;
+    }
+    .intro-overlay.intro-fade {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .intro-overlay.intro-hidden {
+      display: none;
+    }
+    .intro-overlay::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: 0.32;
+      background:
+        repeating-linear-gradient(90deg, transparent 0 46px, rgba(251, 191, 36, 0.09) 47px 48px),
+        repeating-linear-gradient(0deg, transparent 0 46px, rgba(251, 191, 36, 0.07) 47px 48px);
+      mask-image: radial-gradient(circle at 50% 45%, #000 0%, transparent 74%);
+    }
+    .intro-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 48%, transparent 34%, rgba(30, 5, 8, 0.5) 100%),
+        linear-gradient(180deg, rgba(30, 5, 8, 0.18), transparent 22%, transparent 78%, rgba(30, 5, 8, 0.5));
+    }
+    .intro-mandala {
+      position: absolute;
+      top: 47%;
+      left: 50%;
+      width: min(150vw, 720px);
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%);
+      opacity: 0.34;
+      border-radius: 9999px;
+      background:
+        repeating-conic-gradient(from 0deg, rgba(253, 230, 138, 0.2) 0deg 3deg, transparent 3deg 12deg),
+        radial-gradient(circle, transparent 0 31%, rgba(251, 191, 36, 0.28) 31.3% 31.7%, transparent 32% 44%, rgba(251, 191, 36, 0.2) 44.3% 44.7%, transparent 45%);
+      mask-image: radial-gradient(circle, transparent 0 25%, #000 28% 70%, transparent 73%);
+      animation: intro-mandala-spin 34s linear infinite;
+    }
+    .intro-lamp {
+      position: absolute;
+      top: 0;
+      z-index: 2;
+      width: 2px;
+      height: 16%;
+      background: linear-gradient(180deg, rgba(253, 230, 138, 0.9), rgba(180, 83, 9, 0.2));
+      transform-origin: top center;
+      animation: intro-lamp-sway 3.8s ease-in-out infinite;
+    }
+    .intro-lamp::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -17px;
+      width: 24px;
+      height: 31px;
+      transform: translateX(-50%);
+      border-radius: 50% 50% 46% 46%;
+      background: radial-gradient(circle at 50% 35%, #fef9c3 0%, #fbbf24 35%, #b45309 78%, #451a03 100%);
+      box-shadow: 0 0 22px rgba(251, 191, 36, 0.75), 0 0 48px rgba(251, 146, 60, 0.35);
+    }
+    .intro-lamp-left {
+      left: 8%;
+      animation-delay: -1.3s;
+    }
+    .intro-lamp-right {
+      right: 8%;
+      animation-delay: -2.6s;
+    }
+    .intro-stage {
+      position: relative;
+      z-index: 1;
+      width: min(94vw, 460px);
+      height: 100%;
+      margin: 0 auto;
+      perspective: 900px;
+    }
+    .intro-title {
+      position: absolute;
+      top: max(4.5vh, 26px);
+      left: 0;
+      right: 0;
+      z-index: 4;
+      padding: 0 18px;
+      text-align: center;
+      animation: intro-title-in 0.85s 0.2s ease-out both;
+    }
+    .intro-kicker {
+      color: #fde68a;
+      font-size: clamp(0.56rem, 2.6vw, 0.7rem);
+      font-weight: 800;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      text-shadow: 0 1px 8px rgba(69, 26, 3, 0.85);
+    }
+    .intro-brand {
+      margin-top: 5px;
+      font-size: clamp(1.9rem, 9vw, 3rem);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.035em;
+      color: #fef3c7;
+      background: linear-gradient(180deg, #fffbeb 0%, #fde68a 32%, #fbbf24 58%, #d97706 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 3px 0 #7c2d12) drop-shadow(0 8px 14px rgba(30, 5, 8, 0.45));
+    }
+    .intro-subtitle {
+      margin-top: 6px;
+      color: #fed7aa;
+      font-size: clamp(0.68rem, 3vw, 0.82rem);
+      font-weight: 600;
+      text-shadow: 0 1px 7px rgba(69, 26, 3, 0.9);
+    }
+    .intro-chariot-wrap {
+      position: absolute;
+      top: 17%;
+      left: 50%;
+      z-index: 2;
+      width: min(84%, 380px);
+      transform: translateX(-50%);
+      animation: intro-chariot-in 1.35s 0.12s cubic-bezier(0.22, 1.08, 0.36, 1) both;
+    }
+    .intro-chariot {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+      filter: drop-shadow(0 22px 18px rgba(30, 5, 8, 0.28));
+      animation: intro-chariot-bob 3.4s 1.45s ease-in-out infinite;
+    }
+    .intro-garland {
+      transform-box: fill-box;
+      transform-origin: center top;
+      animation: intro-garland-sway 2.7s ease-in-out infinite;
+    }
+    .intro-leaf-wrap {
+      position: absolute;
+      bottom: max(10%, 26px);
+      left: 50%;
+      z-index: 3;
+      width: min(92%, 410px);
+      transform: translate(-50%, 140%) rotate(-7deg) scale(0.7);
+      opacity: 0;
+      animation: intro-leaf-rise 0.85s 1.08s cubic-bezier(0.18, 0.96, 0.32, 1.12) forwards;
+    }
+    .intro-leaf {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 2.12 / 1;
+      clip-path: polygon(0 50%, 13% 13%, 34% 4%, 50% 1%, 66% 4%, 87% 13%, 100% 50%, 87% 87%, 66% 96%, 50% 99%, 34% 96%, 13% 87%);
+      background:
+        radial-gradient(ellipse at 50% 30%, rgba(255, 255, 255, 0.3), transparent 32%),
+        linear-gradient(90deg, #14532d 0%, #166534 10%, #22c55e 34%, #4ade80 50%, #22c55e 66%, #166534 90%, #14532d 100%);
+      box-shadow:
+        0 20px 34px rgba(7, 30, 17, 0.45),
+        inset 0 0 36px rgba(6, 78, 59, 0.45),
+        inset 0 2px 0 rgba(255, 255, 255, 0.3);
+    }
+    .intro-leaf::before {
+      content: "";
+      position: absolute;
+      top: 2%;
+      bottom: 2%;
+      left: 50%;
+      width: 4px;
+      transform: translateX(-50%);
+      border-radius: 9999px;
+      background: linear-gradient(180deg, #86efac, #15803d 48%, #86efac);
+      box-shadow: 0 0 8px rgba(240, 253, 244, 0.55);
+      opacity: 0.9;
+    }
+    .intro-leaf::after {
+      content: "";
+      position: absolute;
+      inset: 8% 4%;
+      background: repeating-linear-gradient(100deg, transparent 0 18px, rgba(6, 78, 59, 0.28) 19px 20px);
+      opacity: 0.62;
+      mask-image: radial-gradient(ellipse at center, #000 15%, transparent 74%);
+    }
+    .intro-food {
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: clamp(30px, 9vw, 42px);
+      height: clamp(30px, 9vw, 42px);
+      transform: translate(-50%, -130%) scale(0.35) rotate(-18deg);
+      font-size: clamp(20px, 6vw, 29px);
+      line-height: 1;
+      opacity: 0;
+      filter: blur(2px) drop-shadow(0 3px 3px rgba(7, 30, 17, 0.4));
+      animation: intro-food-serve 0.56s var(--d) cubic-bezier(0.2, 1.25, 0.36, 1) forwards;
+    }
+    .intro-food::before {
+      content: "";
+      position: absolute;
+      inset: 6%;
+      z-index: -1;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 38% 32%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.26) 56%, rgba(255, 255, 255, 0));
+      box-shadow: 0 2px 5px rgba(7, 30, 17, 0.18);
+    }
+    .intro-curtain {
+      position: absolute;
+      top: -2%;
+      bottom: -2%;
+      z-index: 6;
+      width: 27%;
+      pointer-events: none;
+      background:
+        linear-gradient(90deg, rgba(69, 10, 10, 0.65), transparent 24%, rgba(254, 202, 202, 0.16) 50%, transparent 76%, rgba(69, 10, 10, 0.7)),
+        repeating-linear-gradient(90deg, #7f1d1d 0 13px, #991b1b 13px 27px, #b91c1c 27px 41px, #881337 41px 53px);
+      box-shadow: inset 0 0 34px rgba(30, 5, 8, 0.62), 0 0 38px rgba(30, 5, 8, 0.36);
+      transition: transform 0.92s cubic-bezier(0.7, 0, 0.2, 1), opacity 0.92s ease;
+    }
+    .intro-curtain::after {
+      content: "";
+      position: absolute;
+      top: 54%;
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      border: 4px solid #fbbf24;
+      background: radial-gradient(circle at 35% 30%, #fef3c7, #d97706 65%, #92400e);
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.65);
+    }
+    .intro-curtain-left {
+      left: 0;
+      clip-path: polygon(0 0, 100% 0, 78% 100%, 0 100%);
+      border-radius: 0 0 65% 0;
+    }
+    .intro-curtain-left::after {
+      right: -17px;
+    }
+    .intro-curtain-right {
+      right: 0;
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 22% 100%);
+      border-radius: 0 0 0 65%;
+    }
+    .intro-curtain-right::after {
+      left: -17px;
+    }
+    .intro-overlay.intro-curtain-open .intro-curtain-left {
+      transform: translateX(-118%) rotate(-3deg);
+      opacity: 0.96;
+    }
+    .intro-overlay.intro-curtain-open .intro-curtain-right {
+      transform: translateX(118%) rotate(3deg);
+      opacity: 0.96;
+    }
+    .intro-valance {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 7;
+      height: 7.5%;
+      min-height: 34px;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 8px 100%, #d97706 0 7px, transparent 8px) 0 100% / 32px 22px repeat-x,
+        linear-gradient(180deg, #7f1d1d 0%, #991b1b 58%, #450a0a 100%);
+      border-bottom: 2px solid rgba(251, 191, 36, 0.75);
+      box-shadow: 0 8px 18px rgba(30, 5, 8, 0.4), inset 0 -6px 12px rgba(30, 5, 8, 0.35);
+    }
+    .intro-footer {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      z-index: 9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 0 18px;
+      color: #fed7aa;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      animation: intro-title-in 0.8s 0.7s ease-out both;
+    }
+    .intro-skip {
+      min-height: 44px;
+      flex-shrink: 0;
+      border: 1px solid rgba(253, 230, 138, 0.42);
+      border-radius: 9999px;
+      background: rgba(69, 10, 10, 0.46);
+      padding: 0 17px;
+      color: #fffbeb;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      text-transform: none;
+      backdrop-filter: blur(8px);
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+    .intro-skip:hover {
+      background: rgba(127, 29, 29, 0.72);
+    }
+    .intro-skip:active {
+      transform: scale(0.96);
+    }
+    .intro-skip:focus-visible {
+      outline: 2px solid #fde68a;
+      outline-offset: 3px;
+    }
+    @keyframes intro-mandala-spin {
+      to {
+        transform: translate(-50%, -50%) rotate(360deg);
+      }
+    }
+    @keyframes intro-lamp-sway {
+      0%, 100% {
+        transform: rotate(-5deg);
+      }
+      50% {
+        transform: rotate(5deg);
+      }
+    }
+    @keyframes intro-title-in {
+      from {
+        opacity: 0;
+        transform: translateY(-18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    @keyframes intro-chariot-in {
+      0% {
+        opacity: 0;
+        transform: translateX(calc(-50% - 430px)) translateY(18px) rotate(-6deg);
+      }
+      55% {
+        opacity: 1;
+      }
+      72% {
+        transform: translateX(calc(-50% + 10px)) translateY(0) rotate(1.2deg);
+      }
+      86% {
+        transform: translateX(calc(-50% - 4px)) translateY(0) rotate(-0.4deg);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0) rotate(0);
+      }
+    }
+    @keyframes intro-chariot-bob {
+      0%, 100% {
+        transform: translateY(0) rotate(-0.3deg);
+      }
+      50% {
+        transform: translateY(-5px) rotate(0.3deg);
+      }
+    }
+    @keyframes intro-garland-sway {
+      0%, 100% {
+        transform: rotate(-1.2deg);
+      }
+      50% {
+        transform: rotate(1.2deg);
+      }
+    }
+    @keyframes intro-leaf-rise {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, 140%) rotate(-7deg) scale(0.7);
+      }
+      70% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 1;
+        transform: translate(-50%, 0) rotate(-1deg) scale(1);
+      }
+    }
+    @keyframes intro-food-serve {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -130%) scale(0.35) rotate(-18deg);
+        filter: blur(2px) drop-shadow(0 3px 3px rgba(7, 30, 17, 0.2));
+      }
+      55% {
+        opacity: 1;
+      }
+      78% {
+        transform: translate(-50%, 5%) scale(1.1) rotate(2deg);
+      }
+      100% {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(1) rotate(0);
+        filter: blur(0) drop-shadow(0 3px 3px rgba(7, 30, 17, 0.4));
+      }
+    }
+    @media (max-height: 620px) {
+      .intro-chariot-wrap {
+        top: 18%;
+        width: min(70%, 310px);
+      }
+      .intro-leaf-wrap {
+        bottom: 12%;
+        width: min(80%, 350px);
+      }
+      .intro-title {
+        top: 2.5%;
+      }
+      .intro-footer {
+        bottom: 8px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .intro-mandala,
+      .intro-lamp,
+      .intro-chariot,
+      .intro-garland {
+        animation: none;
+      }
+    }
   </style>
 </head>
-<body class="min-h-screen text-gray-900 antialiased">
+<body class="min-h-screen text-gray-900 antialiased intro-open">
   <div class="scene-bg" aria-hidden="true">
     <span class="scene-orb scene-orb-green"></span>
     <span class="scene-orb scene-orb-amber"></span>
     <span class="scene-orb scene-orb-blue"></span>
     <span class="scene-grid"></span>
   </div>
-  <div id="app" class="mx-auto min-h-screen max-w-lg">
+
+  <div id="introOverlay" class="intro-overlay" role="dialog" aria-modal="true" aria-label="Traditional Telugu welcome">
+    <div class="intro-vignette" aria-hidden="true"></div>
+    <div class="intro-mandala" aria-hidden="true"></div>
+    <div class="intro-lamp intro-lamp-left" aria-hidden="true"></div>
+    <div class="intro-lamp intro-lamp-right" aria-hidden="true"></div>
+    <div class="intro-stage">
+      <div class="intro-title">
+        <p class="intro-kicker">Traditional Telugu welcome</p>
+        <div class="intro-brand">Dabba Tracker</div>
+        <p class="intro-subtitle">A feast of customers, served fresh</p>
+      </div>
+
+      <div class="intro-chariot-wrap">
+        <svg class="intro-chariot" viewBox="0 0 360 250" role="img" aria-label="Decorated traditional Telugu wedding chariot">
+          <defs>
+            <linearGradient id="introWood" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#b45309"></stop>
+              <stop offset="0.5" stop-color="#78350f"></stop>
+              <stop offset="1" stop-color="#451a03"></stop>
+            </linearGradient>
+            <linearGradient id="introGold" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fef3c7"></stop>
+              <stop offset="0.35" stop-color="#fbbf24"></stop>
+              <stop offset="0.7" stop-color="#d97706"></stop>
+              <stop offset="1" stop-color="#92400e"></stop>
+            </linearGradient>
+            <radialGradient id="introWheel" cx="42%" cy="36%" r="66%">
+              <stop offset="0" stop-color="#fde68a"></stop>
+              <stop offset="0.62" stop-color="#b45309"></stop>
+              <stop offset="1" stop-color="#451a03"></stop>
+            </radialGradient>
+            <filter id="introChariotShadow" x="-20%" y="-20%" width="140%" height="160%">
+              <feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#2b0909" flood-opacity="0.45"></feDropShadow>
+            </filter>
+          </defs>
+          <ellipse cx="180" cy="233" rx="143" ry="10" fill="#2b0909" opacity="0.3"></ellipse>
+          <g filter="url(#introChariotShadow)">
+            <g>
+              <circle cx="96" cy="198" r="37" fill="url(#introWheel)" stroke="#fbbf24" stroke-width="5"></circle>
+              <circle cx="96" cy="198" r="25" fill="none" stroke="#fde68a" stroke-width="3"></circle>
+              <path d="M96 171v54M69 198h54M77 179l38 38M115 179l-38 38" stroke="#fef3c7" stroke-width="3" opacity="0.8"></path>
+              <circle cx="96" cy="198" r="5" fill="#fef3c7"></circle>
+            </g>
+            <g>
+              <circle cx="264" cy="198" r="37" fill="url(#introWheel)" stroke="#fbbf24" stroke-width="5"></circle>
+              <circle cx="264" cy="198" r="25" fill="none" stroke="#fde68a" stroke-width="3"></circle>
+              <path d="M264 171v54M237 198h54M245 179l38 38M283 179l-38 38" stroke="#fef3c7" stroke-width="3" opacity="0.8"></path>
+              <circle cx="264" cy="198" r="5" fill="#fef3c7"></circle>
+            </g>
+            <path d="M48 158h264l-14 28H62Z" fill="url(#introWood)" stroke="#fbbf24" stroke-width="3"></path>
+            <rect x="64" y="148" width="232" height="13" rx="6.5" fill="#b45309" stroke="#fde68a" stroke-width="2"></rect>
+            <rect x="82" y="81" width="13" height="79" rx="5" fill="url(#introWood)" stroke="#fbbf24" stroke-width="2.5"></rect>
+            <rect x="265" y="81" width="13" height="79" rx="5" fill="url(#introWood)" stroke="#fbbf24" stroke-width="2.5"></rect>
+            <rect x="128" y="78" width="9" height="82" rx="4" fill="#92400e" stroke="#fbbf24" stroke-width="2"></rect>
+            <rect x="223" y="78" width="9" height="82" rx="4" fill="#92400e" stroke="#fbbf24" stroke-width="2"></rect>
+            <path d="M61 90Q180 4 299 90Z" fill="url(#introGold)" stroke="#78350f" stroke-width="4"></path>
+            <path d="M82 89Q180 26 278 89" fill="none" stroke="#fffbeb" stroke-width="3" stroke-dasharray="2 7" opacity="0.9"></path>
+            <path d="M61 91Q180 56 299 91" fill="none" stroke="#b91c1c" stroke-width="5"></path>
+            <path d="M68 98Q180 64 292 98" fill="none" stroke="#fef3c7" stroke-width="2" stroke-dasharray="1 6"></path>
+            <circle cx="180" cy="19" r="7" fill="#fef3c7" stroke="#b45309" stroke-width="2"></circle>
+            <path d="M180 12V4M173 8l-4-5M187 8l4-5" stroke="#fde68a" stroke-width="2.5" stroke-linecap="round"></path>
+            <circle cx="151" cy="116" r="9" fill="#fde68a" stroke="#92400e" stroke-width="2"></circle>
+            <path d="M137 146q14-25 28 0Z" fill="#e11d48" stroke="#fbbf24" stroke-width="2"></path>
+            <circle cx="209" cy="116" r="9" fill="#fde68a" stroke="#92400e" stroke-width="2"></circle>
+            <path d="M195 146q14-25 28 0Z" fill="#f59e0b" stroke="#fbbf24" stroke-width="2"></path>
+            <g class="intro-garland">
+              <path d="M73 94Q180 143 287 94" fill="none" stroke="#dc2626" stroke-width="4.5" stroke-dasharray="3 7"></path>
+              <g fill="#fb7185" stroke="#fecdd3" stroke-width="1.5">
+                <circle cx="86" cy="98" r="5"></circle>
+                <circle cx="105" cy="106" r="5"></circle>
+                <circle cx="125" cy="114" r="5"></circle>
+                <circle cx="146" cy="120" r="5"></circle>
+                <circle cx="168" cy="124" r="5"></circle>
+                <circle cx="192" cy="124" r="5"></circle>
+                <circle cx="214" cy="120" r="5"></circle>
+                <circle cx="235" cy="114" r="5"></circle>
+                <circle cx="255" cy="106" r="5"></circle>
+                <circle cx="274" cy="98" r="5"></circle>
+              </g>
+            </g>
+            <path d="M48 186h22M290 186h22" stroke="#fbbf24" stroke-width="5" stroke-linecap="round"></path>
+          </g>
+        </svg>
+      </div>
+
+      <div class="intro-leaf-wrap">
+        <div class="intro-leaf" role="img" aria-label="Banana leaf served with a traditional Telugu feast">
+          <span class="intro-food" style="--x:24%;--y:37%;--d:1.78s" aria-hidden="true">🍚</span>
+          <span class="intro-food" style="--x:36%;--y:29%;--d:1.96s" aria-hidden="true">🥣</span>
+          <span class="intro-food" style="--x:48%;--y:37%;--d:2.14s" aria-hidden="true">🥘</span>
+          <span class="intro-food" style="--x:60%;--y:29%;--d:2.32s" aria-hidden="true">🍛</span>
+          <span class="intro-food" style="--x:72%;--y:38%;--d:2.5s" aria-hidden="true">🍯</span>
+          <span class="intro-food" style="--x:84%;--y:48%;--d:2.68s" aria-hidden="true">🥛</span>
+          <span class="intro-food" style="--x:20%;--y:58%;--d:2.86s" aria-hidden="true">🥥</span>
+          <span class="intro-food" style="--x:33%;--y:61%;--d:3.04s" aria-hidden="true">🫓</span>
+          <span class="intro-food" style="--x:46%;--y:56%;--d:3.22s" aria-hidden="true">🍬</span>
+          <span class="intro-food" style="--x:59%;--y:62%;--d:3.4s" aria-hidden="true">🍮</span>
+          <span class="intro-food" style="--x:72%;--y:58%;--d:3.58s" aria-hidden="true">🍌</span>
+          <span class="intro-food" style="--x:82%;--y:69%;--d:3.76s" aria-hidden="true">🍇</span>
+        </div>
+      </div>
+
+      <div class="intro-curtain intro-curtain-left" aria-hidden="true"></div>
+      <div class="intro-curtain intro-curtain-right" aria-hidden="true"></div>
+      <div class="intro-valance" aria-hidden="true"></div>
+    </div>
+
+    <div class="intro-footer">
+      <span>Tradition • Taste • Togetherness</span>
+      <button id="skipIntroBtn" class="intro-skip" type="button">Skip intro</button>
+    </div>
+  </div>
+
+  <div id="app" class="mx-auto min-h-screen max-w-lg" inert>
     <section id="homeView">
       <header class="app-header sticky top-0 z-30 backdrop-blur-md">
         <div class="mx-auto max-w-lg px-4 pb-4 pt-5">
@@ -910,8 +1470,13 @@
       let toastTimer = null;
       let loadWarning = false;
       let storageWarningShown = false;
+      let introTimers = [];
+      let introFinished = false;
+      let introKeyHandler = null;
+      const INTRO_SEEN_KEY = "dabbaTracker.introSeen";
 
       function init() {
+        initIntro();
         state = loadState();
         bindEvents();
         renderHome();
@@ -919,6 +1484,97 @@
         if (loadWarning) {
           showToast("Could not read saved data in this browser.", "error");
         }
+      }
+
+      function introWasSeen() {
+        try {
+          return sessionStorage.getItem(INTRO_SEEN_KEY) === "1";
+        } catch (error) {
+          return false;
+        }
+      }
+
+      function markIntroSeen() {
+        try {
+          sessionStorage.setItem(INTRO_SEEN_KEY, "1");
+        } catch (error) {
+          return;
+        }
+      }
+
+      function initIntro() {
+        const overlay = document.getElementById("introOverlay");
+        const skipButton = document.getElementById("skipIntroBtn");
+        const app = document.getElementById("app");
+        if (!overlay || !skipButton || !app) {
+          document.body.classList.remove("intro-open");
+          if (app) app.inert = false;
+          return;
+        }
+
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || introWasSeen()) {
+          finishIntro(false);
+          return;
+        }
+
+        document.body.classList.add("intro-open");
+        app.inert = true;
+        skipButton.addEventListener("click", function () {
+          finishIntro(true);
+        });
+        introKeyHandler = function (event) {
+          if (event.key === "Escape") {
+            event.preventDefault();
+            finishIntro(true);
+          }
+        };
+        document.addEventListener("keydown", introKeyHandler);
+        introTimers.push(window.setTimeout(function () {
+          skipButton.focus({ preventScroll: true });
+        }, 250));
+        introTimers.push(window.setTimeout(function () {
+          overlay.classList.add("intro-curtain-open");
+        }, 4900));
+        introTimers.push(window.setTimeout(function () {
+          overlay.classList.add("intro-fade");
+        }, 5650));
+        introTimers.push(window.setTimeout(function () {
+          finishIntro(false);
+        }, 6250));
+      }
+
+      function finishIntro(animateOut) {
+        if (introFinished) return;
+        introFinished = true;
+        introTimers.forEach(function (timer) {
+          window.clearTimeout(timer);
+        });
+        introTimers = [];
+        if (introKeyHandler) {
+          document.removeEventListener("keydown", introKeyHandler);
+          introKeyHandler = null;
+        }
+        markIntroSeen();
+        const overlay = document.getElementById("introOverlay");
+        const app = document.getElementById("app");
+        if (overlay) {
+          overlay.classList.add("intro-fade");
+          if (animateOut) {
+            window.setTimeout(function () {
+              overlay.classList.add("intro-hidden");
+            }, 600);
+          } else {
+            overlay.classList.add("intro-hidden");
+          }
+        }
+        document.body.classList.remove("intro-open");
+        if (app) app.inert = false;
+        window.setTimeout(function () {
+          const active = document.activeElement;
+          if (els.addCustomerBtn && (!active || active === document.body || (overlay && overlay.contains(active)))) {
+            els.addCustomerBtn.focus({ preventScroll: true });
+          }
+        }, animateOut ? 620 : 0);
       }
 
       function bindEvents() {
