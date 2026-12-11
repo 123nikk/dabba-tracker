@@ -643,7 +643,7 @@
             </button>
             <div class="min-w-0 text-center">
               <h2 id="calendarMonthLabel" class="truncate text-base font-extrabold text-gray-950"></h2>
-              <p class="text-[11px] text-gray-400">Tap a date to cycle status</p>
+              <p class="text-[11px] text-gray-400">Tap a date to mark delivery</p>
             </div>
             <button id="nextMonthBtn" type="button" class="control-3d flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gray-50 text-gray-700 transition hover:bg-gray-100 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16a34a]" aria-label="Next month">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true">
@@ -793,6 +793,42 @@
     </div>
   </div>
 
+  <div id="dateModal" class="hidden fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="dateModalTitle">
+    <div class="absolute inset-0 bg-gray-950/45 backdrop-blur-[2px]" data-close-date></div>
+    <div class="panel-3d modal-sheet sheet-in relative w-full max-w-md overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl">
+      <div class="mx-auto mt-2.5 h-1.5 w-10 shrink-0 rounded-full bg-gray-200 sm:hidden"></div>
+      <div class="flex shrink-0 items-center justify-between gap-3 border-b border-gray-100 px-5 py-3">
+        <div class="min-w-0">
+          <h2 id="dateModalTitle" class="truncate text-lg font-extrabold text-gray-950"></h2>
+          <p id="dateModalSubtitle" class="truncate text-xs text-gray-500"></p>
+        </div>
+        <button type="button" data-close-date class="-mr-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-gray-500 transition hover:bg-gray-100 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16a34a]" aria-label="Close date options">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true">
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="safe-bottom px-5 pt-4">
+        <p class="text-sm text-gray-600">Choose the delivery status for this date.</p>
+        <div class="mt-4 grid gap-3">
+          <button id="dateDeliveredBtn" type="button" class="tactile-green relative flex min-h-[58px] w-full items-center justify-center gap-2 rounded-2xl border-2 px-4 text-base font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16a34a] focus-visible:ring-offset-2">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg>
+            <span>Delivered</span>
+            <span id="dateDeliveredCurrent" class="hidden rounded-full bg-white/25 px-2 py-0.5 text-[10px] font-bold">Current</span>
+          </button>
+          <button id="dateMissedBtn" type="button" class="tactile-red relative flex min-h-[58px] w-full items-center justify-center gap-2 rounded-2xl border-2 px-4 text-base font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] focus-visible:ring-offset-2">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+            <span>Not Delivered</span>
+            <span id="dateMissedCurrent" class="hidden rounded-full bg-white/25 px-2 py-0.5 text-[10px] font-bold">Current</span>
+          </button>
+        </div>
+        <button id="dateClearBtn" type="button" class="mt-3 hidden min-h-[44px] w-full items-center justify-center rounded-xl border border-gray-200 bg-white px-4 text-sm font-bold text-gray-600 transition hover:bg-gray-50 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-900 focus-visible:ring-offset-2">Clear marking</button>
+        <button type="button" data-close-date class="mt-2 flex min-h-[44px] w-full items-center justify-center rounded-xl px-4 text-sm font-bold text-gray-500 transition hover:bg-gray-50 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-900 focus-visible:ring-offset-2">Cancel</button>
+      </div>
+    </div>
+  </div>
+
   <div id="confirmModal" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
     <div class="absolute inset-0 bg-gray-950/50 backdrop-blur-[2px]" data-confirm-cancel></div>
     <div class="panel-3d pop-in relative w-full max-w-sm rounded-3xl bg-white p-5 shadow-2xl">
@@ -849,6 +885,14 @@
         importBtn: document.getElementById("importBtn"),
         importFile: document.getElementById("importFile"),
         storageInfo: document.getElementById("storageInfo"),
+        dateModal: document.getElementById("dateModal"),
+        dateModalTitle: document.getElementById("dateModalTitle"),
+        dateModalSubtitle: document.getElementById("dateModalSubtitle"),
+        dateDeliveredBtn: document.getElementById("dateDeliveredBtn"),
+        dateMissedBtn: document.getElementById("dateMissedBtn"),
+        dateClearBtn: document.getElementById("dateClearBtn"),
+        dateDeliveredCurrent: document.getElementById("dateDeliveredCurrent"),
+        dateMissedCurrent: document.getElementById("dateMissedCurrent"),
         confirmModal: document.getElementById("confirmModal"),
         confirmTitle: document.getElementById("confirmTitle"),
         confirmMessage: document.getElementById("confirmMessage"),
@@ -861,6 +905,7 @@
       let activeCustomerId = null;
       let selectedMonth = startOfMonth(new Date());
       let editingCustomerId = null;
+      let markingDateKey = null;
       let confirmResolver = null;
       let toastTimer = null;
       let loadWarning = false;
@@ -901,6 +946,15 @@
         els.quickMarkCard.addEventListener("click", handleQuickMarkClick);
         els.calendarGrid.addEventListener("click", handleCalendarClick);
         els.summaryContainer.addEventListener("click", handleSummaryClick);
+        els.dateDeliveredBtn.addEventListener("click", function () {
+          setDateStatus("delivered");
+        });
+        els.dateMissedBtn.addEventListener("click", function () {
+          setDateStatus("missed");
+        });
+        els.dateClearBtn.addEventListener("click", function () {
+          setDateStatus(null);
+        });
         els.customerForm.addEventListener("submit", handleCustomerSubmit);
         els.deleteCustomerBtn.addEventListener("click", handleDeleteCustomer);
         els.exportBtn.addEventListener("click", exportBackup);
@@ -920,6 +974,11 @@
         });
         document.querySelectorAll("[data-close-settings]").forEach(function (button) {
           button.addEventListener("click", closeSettings);
+        });
+        document.querySelectorAll("[data-close-date]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            closeDateModal(true);
+          });
         });
         document.querySelectorAll("[data-confirm-cancel]").forEach(function (button) {
           button.addEventListener("click", function () {
@@ -941,6 +1000,10 @@
           if (event.key !== "Escape") return;
           if (!els.confirmModal.classList.contains("hidden")) {
             resolveConfirm(false);
+            return;
+          }
+          if (!els.dateModal.classList.contains("hidden")) {
+            closeDateModal(true);
             return;
           }
           if (!els.customerModal.classList.contains("hidden")) {
@@ -1529,13 +1592,62 @@
         const dayKey = button.getAttribute("data-date");
         if (!/^\d{4}-\d{2}-\d{2}$/.test(dayKey)) return;
 
-        const monthKey = monthKeyFromDate(selectedMonth);
-        const record = ensureMonthRecord(customer, monthKey);
-        const currentStatus = record.days[dayKey];
-        const nextStatus = currentStatus === "delivered" ? "missed" : currentStatus === "missed" ? null : "delivered";
+        openDateModal(dayKey);
+      }
 
-        if (nextStatus) {
-          record.days[dayKey] = nextStatus;
+      function openDateModal(dayKey) {
+        const customer = getActiveCustomer();
+        if (!customer) return;
+        const parts = dayKey.split("-").map(Number);
+        const date = new Date(parts[0], parts[1] - 1, parts[2]);
+        if (Number.isNaN(date.getTime())) return;
+
+        const monthKey = dayKey.slice(0, 7);
+        const record = customer.months ? customer.months[monthKey] : null;
+        const currentStatus = record && record.days ? record.days[dayKey] : null;
+
+        markingDateKey = dayKey;
+        els.dateModalTitle.textContent = WEEKDAYS_LONG[date.getDay()] + ", " + date.getDate() + " " + MONTHS_LONG[date.getMonth()];
+        els.dateModalSubtitle.textContent = MONTHS_LONG[date.getMonth()] + " " + date.getFullYear();
+
+        const isDelivered = currentStatus === "delivered";
+        const isMissed = currentStatus === "missed";
+        els.dateDeliveredBtn.setAttribute("aria-pressed", isDelivered ? "true" : "false");
+        els.dateMissedBtn.setAttribute("aria-pressed", isMissed ? "true" : "false");
+        els.dateDeliveredCurrent.classList.toggle("hidden", !isDelivered);
+        els.dateMissedCurrent.classList.toggle("hidden", !isMissed);
+        els.dateClearBtn.classList.toggle("hidden", !currentStatus);
+        els.dateClearBtn.classList.toggle("flex", Boolean(currentStatus));
+
+        openModal(els.dateModal);
+        window.setTimeout(function () {
+          if (els.dateModal.classList.contains("hidden")) return;
+          const focusTarget = isDelivered ? els.dateDeliveredBtn : isMissed ? els.dateMissedBtn : els.dateDeliveredBtn;
+          focusTarget.focus({ preventScroll: true });
+        }, 80);
+      }
+
+      function closeDateModal(returnFocus) {
+        const dayKey = markingDateKey;
+        closeModal(els.dateModal);
+        markingDateKey = null;
+        if (returnFocus && dayKey) {
+          window.setTimeout(function () {
+            const focusTarget = els.calendarGrid.querySelector('[data-date="' + dayKey + '"]');
+            if (focusTarget) focusTarget.focus({ preventScroll: true });
+          }, 0);
+        }
+      }
+
+      function setDateStatus(status) {
+        const customer = getActiveCustomer();
+        const dayKey = markingDateKey;
+        if (!customer || !dayKey) return;
+
+        const monthKey = dayKey.slice(0, 7);
+        const record = ensureMonthRecord(customer, monthKey);
+        if (status) {
+          record.days[dayKey] = status;
         } else {
           delete record.days[dayKey];
         }
@@ -1544,13 +1656,17 @@
           delete customer.months[monthKey];
         }
 
-        persist();
+        const saved = persist();
+        closeDateModal(false);
         renderQuickMark(customer);
         renderCalendar(customer);
         renderSummary(customer);
 
         const focusTarget = els.calendarGrid.querySelector('[data-date="' + dayKey + '"]');
         if (focusTarget) focusTarget.focus({ preventScroll: true });
+        if (saved) {
+          showToast(status === "delivered" ? "Date marked as delivered." : status === "missed" ? "Date marked as not delivered." : "Date marking cleared.");
+        }
       }
 
       function handleSummaryClick(event) {
@@ -1847,6 +1963,7 @@
       function updateModalLock() {
         const hasOpenModal = !els.customerModal.classList.contains("hidden") ||
           !els.settingsModal.classList.contains("hidden") ||
+          !els.dateModal.classList.contains("hidden") ||
           !els.confirmModal.classList.contains("hidden");
         document.body.classList.toggle("modal-open", hasOpenModal);
       }
