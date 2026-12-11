@@ -1,0 +1,1905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#eef3f8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Dabba Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            delivered: "#16a34a",
+            missed: "#dc2626",
+            wa: "#25D366"
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html {
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 8% -10%, rgba(34, 197, 94, 0.2), transparent 26rem),
+        radial-gradient(circle at 108% 4%, rgba(251, 191, 36, 0.18), transparent 24rem),
+        radial-gradient(circle at 50% 112%, rgba(59, 130, 246, 0.14), transparent 30rem),
+        linear-gradient(180deg, #f8fafc 0%, #eef3f8 55%, #e9eff5 100%);
+      background-attachment: fixed;
+    }
+    #app {
+      position: relative;
+      z-index: 2;
+    }
+    .scene-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      perspective: 900px;
+    }
+    .scene-orb {
+      position: absolute;
+      border-radius: 9999px;
+      opacity: 0.55;
+      will-change: transform;
+      animation: orb-float 14s ease-in-out infinite;
+    }
+    .scene-orb-green {
+      top: 9%;
+      left: -72px;
+      width: 186px;
+      height: 186px;
+      background: radial-gradient(circle at 32% 26%, #dcfce7 0%, #4ade80 28%, #16a34a 66%, #14532d 100%);
+      box-shadow:
+        0 30px 55px rgba(22, 101, 52, 0.26),
+        inset -14px -18px 28px rgba(20, 83, 45, 0.42),
+        inset 12px 12px 22px rgba(255, 255, 255, 0.34);
+    }
+    .scene-orb-amber {
+      top: 24%;
+      right: -52px;
+      width: 122px;
+      height: 122px;
+      opacity: 0.42;
+      background: radial-gradient(circle at 30% 25%, #fef3c7 0%, #fbbf24 35%, #d97706 74%, #78350f 100%);
+      box-shadow:
+        0 24px 44px rgba(180, 83, 9, 0.22),
+        inset -10px -12px 22px rgba(120, 53, 15, 0.38),
+        inset 8px 8px 18px rgba(255, 255, 255, 0.3);
+      animation-delay: -4s;
+      animation-duration: 18s;
+    }
+    .scene-orb-blue {
+      bottom: 12%;
+      left: -34px;
+      width: 92px;
+      height: 92px;
+      opacity: 0.34;
+      background: radial-gradient(circle at 30% 25%, #dbeafe 0%, #60a5fa 38%, #2563eb 74%, #1e3a8a 100%);
+      box-shadow:
+        0 20px 36px rgba(37, 99, 235, 0.22),
+        inset -8px -10px 18px rgba(30, 58, 138, 0.36),
+        inset 7px 7px 15px rgba(255, 255, 255, 0.3);
+      animation-delay: -9s;
+      animation-duration: 20s;
+    }
+    .scene-grid {
+      position: absolute;
+      left: -20%;
+      bottom: -18vh;
+      width: 140%;
+      height: 48vh;
+      opacity: 0.42;
+      background-image:
+        linear-gradient(rgba(100, 116, 139, 0.18) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(100, 116, 139, 0.18) 1px, transparent 1px);
+      background-size: 42px 42px;
+      transform: rotateX(62deg);
+      transform-origin: center bottom;
+      -webkit-mask-image: linear-gradient(to top, #000 8%, transparent 78%);
+      mask-image: linear-gradient(to top, #000 8%, transparent 78%);
+    }
+    .hidden {
+      display: none !important;
+    }
+    body.modal-open {
+      overflow: hidden;
+    }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .app-header.app-header {
+      background: linear-gradient(180deg, rgba(248, 250, 252, 0.95) 0%, rgba(241, 245, 249, 0.84) 100%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 16px 32px -30px rgba(15, 23, 42, 0.5);
+    }
+    .app-header-light.app-header-light {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(248, 250, 252, 0.92) 100%);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.9);
+      box-shadow: 0 12px 26px -24px rgba(15, 23, 42, 0.5);
+    }
+    .logo-3d.logo-3d {
+      transform: rotate(-4deg);
+      background: linear-gradient(145deg, #34d399 0%, #16a34a 55%, #15803d 100%);
+      box-shadow:
+        0 4px 0 #14532d,
+        0 10px 18px rgba(22, 101, 52, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.58);
+    }
+    #searchInput {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      box-shadow:
+        inset 0 2px 4px rgba(15, 23, 42, 0.05),
+        0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    #searchInput:focus {
+      box-shadow:
+        inset 0 2px 4px rgba(15, 23, 42, 0.035),
+        0 0 0 4px rgba(22, 163, 74, 0.14);
+    }
+    .control-3d.control-3d {
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      box-shadow:
+        0 3px 0 #d7e0ea,
+        0 8px 14px -8px rgba(15, 23, 42, 0.28),
+        inset 0 1px 0 #ffffff;
+    }
+    .control-3d.control-3d:hover {
+      background: linear-gradient(180deg, #ffffff 0%, #eef4f9 100%);
+    }
+    .control-3d.control-3d:active {
+      transform: translateY(2px);
+      box-shadow:
+        0 1px 0 #d7e0ea,
+        0 3px 7px -5px rgba(15, 23, 42, 0.22),
+        inset 0 1px 0 #ffffff;
+    }
+    .depth-card.depth-card {
+      border-color: rgba(203, 213, 225, 0.74);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.96),
+        0 4px 0 #d8e1eb,
+        0 18px 28px -18px rgba(15, 23, 42, 0.34);
+    }
+    .customer-card.customer-card {
+      background: linear-gradient(160deg, #ffffff 0%, #fbfdff 58%, #f5f9fc 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.96),
+        0 4px 0 #d8e1eb,
+        0 18px 28px -18px rgba(15, 23, 42, 0.34);
+      transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(var(--tz, 0px));
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      will-change: transform;
+    }
+    .customer-avatar.customer-avatar {
+      background: linear-gradient(145deg, #dcfce7 0%, #86efac 58%, #4ade80 100%);
+      color: #166534;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.88),
+        0 2px 0 #4ade80,
+        0 5px 9px -4px rgba(22, 101, 52, 0.28);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .customer-card.customer-card:hover {
+        border-color: rgba(134, 239, 172, 0.9);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.96),
+          0 6px 0 #d8e1eb,
+          0 24px 34px -18px rgba(15, 23, 42, 0.38);
+      }
+    }
+    .customer-card.customer-card:active {
+      transform: translateY(4px) perspective(900px) rotateX(0deg) rotateY(0deg) translateZ(0);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.96),
+        0 1px 0 #d8e1eb,
+        0 8px 12px -8px rgba(15, 23, 42, 0.24);
+    }
+    .floating-3d.floating-3d {
+      background: linear-gradient(180deg, #1f2937 0%, #0f172a 68%, #020617 100%);
+      box-shadow:
+        0 7px 0 #020617,
+        0 18px 28px -10px rgba(15, 23, 42, 0.58),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+    .floating-3d.floating-3d:hover {
+      background: linear-gradient(180deg, #273449 0%, #111c30 68%, #030712 100%);
+    }
+    .floating-3d.floating-3d:active {
+      transform: translate(-50%, 5px) scale(0.997);
+      box-shadow:
+        0 2px 0 #020617,
+        0 7px 12px -6px rgba(15, 23, 42, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    .tactile-green.tactile-green {
+      border-color: #15803d;
+      color: #ffffff;
+      background: linear-gradient(180deg, #4ade80 0%, #22c55e 30%, #16a34a 68%, #15803d 100%);
+      text-shadow: 0 1px 1px rgba(20, 83, 45, 0.32);
+      box-shadow:
+        0 4px 0 #14532d,
+        0 10px 16px -8px rgba(22, 101, 52, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.42);
+    }
+    .tactile-green.tactile-green:active {
+      transform: translateY(4px);
+      box-shadow:
+        0 0 0 #14532d,
+        0 4px 10px -6px rgba(22, 101, 52, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.34);
+    }
+    .tactile-outline-green.tactile-outline-green {
+      border-color: #86efac;
+      color: #15803d;
+      background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
+      box-shadow:
+        0 3px 0 #bbf7d0,
+        0 8px 13px -10px rgba(22, 101, 52, 0.35),
+        inset 0 1px 0 #ffffff;
+    }
+    .tactile-outline-green.tactile-outline-green:active {
+      transform: translateY(3px);
+      box-shadow:
+        0 0 0 #bbf7d0,
+        0 3px 8px -6px rgba(22, 101, 52, 0.25);
+    }
+    .tactile-red.tactile-red {
+      border-color: #b91c1c;
+      color: #ffffff;
+      background: linear-gradient(180deg, #f87171 0%, #ef4444 28%, #dc2626 68%, #b91c1c 100%);
+      text-shadow: 0 1px 1px rgba(127, 29, 29, 0.32);
+      box-shadow:
+        0 4px 0 #7f1d1d,
+        0 10px 16px -8px rgba(153, 27, 27, 0.52),
+        inset 0 1px 0 rgba(255, 255, 255, 0.36);
+    }
+    .tactile-red.tactile-red:active {
+      transform: translateY(4px);
+      box-shadow:
+        0 0 0 #7f1d1d,
+        0 4px 10px -6px rgba(153, 27, 27, 0.32),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+    .tactile-outline-red.tactile-outline-red {
+      border-color: #fca5a5;
+      color: #b91c1c;
+      background: linear-gradient(180deg, #ffffff 0%, #fef2f2 100%);
+      box-shadow:
+        0 3px 0 #fecaca,
+        0 8px 13px -10px rgba(153, 27, 27, 0.32),
+        inset 0 1px 0 #ffffff;
+    }
+    .tactile-outline-red.tactile-outline-red:active {
+      transform: translateY(3px);
+      box-shadow:
+        0 0 0 #fecaca,
+        0 3px 8px -6px rgba(153, 27, 27, 0.22);
+    }
+    .calendar-day.calendar-day {
+      border: 1px solid rgba(148, 163, 184, 0.42);
+      color: #1e293b;
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      box-shadow:
+        0 3px 0 #cbd5e1,
+        0 7px 10px -6px rgba(15, 23, 42, 0.18),
+        inset 0 1px 0 #ffffff;
+      transform: translateZ(0);
+    }
+    .calendar-day.calendar-day[data-status="delivered"] {
+      border-color: #15803d;
+      color: #ffffff;
+      background: linear-gradient(180deg, #4ade80 0%, #22c55e 30%, #16a34a 70%, #15803d 100%);
+      text-shadow: 0 1px 1px rgba(20, 83, 45, 0.45);
+      box-shadow:
+        0 3px 0 #14532d,
+        0 7px 12px -5px rgba(20, 83, 45, 0.58),
+        inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+    .calendar-day.calendar-day[data-status="missed"] {
+      border-color: #b91c1c;
+      color: #ffffff;
+      background: linear-gradient(180deg, #f87171 0%, #ef4444 28%, #dc2626 70%, #b91c1c 100%);
+      text-shadow: 0 1px 1px rgba(127, 29, 29, 0.45);
+      box-shadow:
+        0 3px 0 #7f1d1d,
+        0 7px 12px -5px rgba(153, 27, 27, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    }
+    .calendar-day.calendar-day:active {
+      transform: translateY(3px);
+      box-shadow:
+        0 0 0 #cbd5e1,
+        0 3px 7px -5px rgba(15, 23, 42, 0.2),
+        inset 0 1px 3px rgba(15, 23, 42, 0.1);
+    }
+    .date-today {
+      outline: 3px solid #0f172a;
+      outline-offset: 2px;
+    }
+    .stat-3d-green.stat-3d-green {
+      background: linear-gradient(160deg, #f0fdf4 0%, #dcfce7 100%);
+      box-shadow:
+        inset 0 1px 0 #ffffff,
+        0 3px 0 #bbf7d0,
+        0 10px 16px -12px rgba(22, 101, 52, 0.3);
+    }
+    .stat-3d-red.stat-3d-red {
+      background: linear-gradient(160deg, #fef2f2 0%, #fee2e2 100%);
+      box-shadow:
+        inset 0 1px 0 #ffffff,
+        0 3px 0 #fecaca,
+        0 10px 16px -12px rgba(153, 27, 27, 0.28);
+    }
+    .bill-3d.bill-3d {
+      background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+      box-shadow:
+        inset 0 1px 0 #ffffff,
+        inset 0 -3px 0 rgba(22, 101, 52, 0.08);
+    }
+    #summaryContainer [role="switch"] > span:last-child {
+      box-shadow:
+        inset 0 2px 3px rgba(15, 23, 42, 0.22),
+        0 1px 0 rgba(255, 255, 255, 0.75);
+    }
+    #summaryContainer [role="switch"] > span:last-child > span {
+      box-shadow:
+        0 2px 4px rgba(15, 23, 42, 0.3),
+        inset 0 1px 0 #ffffff;
+    }
+    .wa-3d.wa-3d {
+      background: linear-gradient(180deg, #6ee7a0 0%, #25d366 38%, #1fc45b 72%, #18a94f 100%);
+      color: #053b2a;
+      box-shadow:
+        0 5px 0 #128c4a,
+        0 14px 24px -10px rgba(18, 140, 74, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.48);
+    }
+    .wa-3d.wa-3d:hover {
+      background: linear-gradient(180deg, #7eecac 0%, #2bda6c 38%, #22cb5f 72%, #19b254 100%);
+    }
+    .wa-3d.wa-3d:active {
+      transform: translateY(4px);
+      box-shadow:
+        0 1px 0 #128c4a,
+        0 5px 10px -5px rgba(18, 140, 74, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    }
+    .settings-row.settings-row {
+      box-shadow:
+        inset 0 1px 0 #ffffff,
+        0 3px 0 #e2e8f0,
+        0 10px 16px -14px rgba(15, 23, 42, 0.25);
+    }
+    .panel-3d.panel-3d {
+      background: linear-gradient(180deg, #ffffff 0%, #f9fbfd 100%);
+      box-shadow:
+        inset 0 1px 0 #ffffff,
+        0 8px 0 -4px #cbd5e1,
+        0 30px 60px -20px rgba(15, 23, 42, 0.55);
+    }
+    .btn-primary-3d.btn-primary-3d {
+      background: linear-gradient(180deg, #4ade80 0%, #22c55e 30%, #16a34a 72%, #15803d 100%);
+      box-shadow:
+        0 4px 0 #14532d,
+        0 10px 16px -9px rgba(22, 101, 52, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.38);
+    }
+    .btn-primary-3d.btn-primary-3d:active {
+      transform: translateY(4px);
+      box-shadow:
+        0 0 0 #14532d,
+        0 4px 9px -6px rgba(22, 101, 52, 0.3);
+    }
+    .btn-secondary-3d.btn-secondary-3d {
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      box-shadow:
+        0 3px 0 #d7e0ea,
+        0 8px 14px -10px rgba(15, 23, 42, 0.25),
+        inset 0 1px 0 #ffffff;
+    }
+    .btn-secondary-3d.btn-secondary-3d:active {
+      transform: translateY(3px);
+      box-shadow:
+        0 0 0 #d7e0ea,
+        0 3px 7px -5px rgba(15, 23, 42, 0.2);
+    }
+    .btn-danger-3d.btn-danger-3d {
+      background: linear-gradient(180deg, #f87171 0%, #ef4444 30%, #dc2626 72%, #b91c1c 100%);
+      box-shadow:
+        0 4px 0 #7f1d1d,
+        0 10px 16px -9px rgba(153, 27, 27, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }
+    .btn-danger-3d.btn-danger-3d:active {
+      transform: translateY(4px);
+      box-shadow:
+        0 0 0 #7f1d1d,
+        0 4px 9px -6px rgba(153, 27, 27, 0.28);
+    }
+    .btn-dark-3d.btn-dark-3d {
+      background: linear-gradient(180deg, #334155 0%, #1e293b 42%, #0f172a 100%);
+      box-shadow:
+        0 4px 0 #020617,
+        0 10px 16px -9px rgba(15, 23, 42, 0.52),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+    .btn-dark-3d.btn-dark-3d:active {
+      transform: translateY(4px);
+      box-shadow:
+        0 0 0 #020617,
+        0 4px 9px -6px rgba(15, 23, 42, 0.3);
+    }
+    #customerForm input,
+    #customerForm textarea {
+      box-shadow: inset 0 2px 3px rgba(15, 23, 42, 0.045);
+    }
+    .floating-add {
+      bottom: calc(1rem + env(safe-area-inset-bottom));
+    }
+    .safe-bottom {
+      padding-bottom: calc(1.25rem + env(safe-area-inset-bottom));
+    }
+    .modal-sheet {
+      max-height: 92vh;
+      max-height: 92dvh;
+    }
+    .sheet-in {
+      animation: sheet-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .pop-in {
+      animation: pop-in 0.15s ease-out;
+    }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(1.25rem + env(safe-area-inset-bottom));
+      z-index: 90;
+      max-width: calc(100vw - 2rem);
+      transform: translateX(-50%);
+      border-radius: 9999px;
+      background: #111827;
+      padding: 0.75rem 1rem;
+      color: #ffffff;
+      font-size: 0.875rem;
+      font-weight: 600;
+      line-height: 1.25rem;
+      box-shadow: 0 18px 45px rgba(17, 24, 39, 0.28);
+      animation: toast-in 0.18s ease-out;
+    }
+    .toast.error {
+      background: #b91c1c;
+    }
+    @keyframes sheet-in {
+      from {
+        transform: translateY(18px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+    @keyframes pop-in {
+      from {
+        transform: scale(0.96);
+        opacity: 0;
+      }
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+    @keyframes toast-in {
+      from {
+        transform: translate(-50%, 10px);
+        opacity: 0;
+      }
+      to {
+        transform: translate(-50%, 0);
+        opacity: 1;
+      }
+    }
+    @keyframes orb-float {
+      0%,
+      100% {
+        transform: translate3d(0, 0, 0) rotate(-2deg);
+      }
+      50% {
+        transform: translate3d(0, -22px, 0) rotate(4deg);
+      }
+    }
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sheet-in,
+      .pop-in,
+      .toast,
+      .scene-orb {
+        animation: none;
+      }
+      .customer-card.customer-card {
+        transform: none;
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen text-gray-900 antialiased">
+  <div class="scene-bg" aria-hidden="true">
+    <span class="scene-orb scene-orb-green"></span>
+    <span class="scene-orb scene-orb-amber"></span>
+    <span class="scene-orb scene-orb-blue"></span>
+    <span class="scene-grid"></span>
+  </div>
+  <div id="app" class="mx-auto min-h-screen max-w-lg">
+    <section id="homeView">
+      <header class="app-header sticky top-0 z-30 backdrop-blur-md">
+        <div class="mx-auto max-w-lg px-4 pb-4 pt-5">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2.5">
+                <div class="logo-3d flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#16a34a] text-white shadow-sm">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6" aria-hidden="true">
+                    <path d="M4 11h16a1 1 0 0 1 1 1 8 8 0 0 1-8 8h-2a8 8 0 0 1-8-8 1 1 0 0 1 1-1z"></path>
+                    <path d="M7 22h10"></path>
+                    <path d="M9 3v3"></path>
+                    <path d="M12 2v4"></path>
+                    <path d="M15 3v3"></path>
+                  </svg>
+                </div>
+                <div class="min-w-0">
+                  <h1 class="text-xl font-extrabold tracking-tight text-gray-950">Dabba Tracker</h1>
+                  <p class="text-xs text-gray-500">Daily tiffin deliveries, tracked simply.</p>
+                </div>
+              </div>
+            </div>
+            <button id="settingsBtn" type="button" class="control-3d flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-gray-600 shadow-sm ring-1 ring-gray-200 transition hover:bg-gray-50 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16a34a] focus-visible:ring-offset-2" aria-label="Open settings">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="relative mt-4">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.35-4.35"></path>
+            </svg>
+            <input id="searchInput" type="text" placeholder="Search customers" autocomplete="off" class="h-12 w-full rounded-2xl border border-gray-200 bg-white pl-11 pr-11 text-sm text-gray-900 shadow-sm outline-none placeholder:text-gray-400 focus:border-[#16a34a] focus:ring-2 focus:ring-green-100">
+            <button id="clearSearchBtn" type="button" class="absolute right-2 top-1/2 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-gray-400 transition hover:bg-gray-100 hover:text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16a34a]" aria-label="Clear search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true">
+                <path d="M18 6 6 18"></path>
+                <path d="m6 6 12 12"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+      <main class="px-4 pb-32 pt-2">
+        <div id="customerList"></div>
+      </main>
+      <button id="addCustomerBtn" type="button" class="floating-add floating-3d fixed left-1/2 z-40 flex min-h-[52px] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 items-center justify-center gap-2 rounded-2xl bg-gray-950 px-5 text-base font-bold text-white shadow-xl shadow-gray-900/20 transition hover:bg-gray-800 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-900 focus-visible:ring-offset-2">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true">
+          <path d="M12 5v14"></path>
+          <path d="M5 12h14"></path>
+        </svg>
+        Add Customer
+      </button>
+    </section>
+
+    <section id="customerView" class="hidden">
+      <header class="app-header-light sticky top-0 z-30 border-b border-gray-200/70 bg-white/90 backdrop-blur-md">
+        <div class="mx-auto max-w-lg px-3 py-2">
+          <div class="flex min-h-[52px] items-center gap-1">
+            <button id="backBtn" type="button" class="control-3d flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-gray-700 transition hover:bg-gray-100 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16a34a]" aria-label="Back to customers">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6" aria-hidden="true">
+                <path d="m15 18-6-6 6-6"></path>
+              </svg>
+            </button>
+            <div class="min-w-0 flex-1 px-1">
+              <h1 id="customerViewName" class="truncate text-lg font-extrabold leading-6 text-gray-950"></h1>
+              <p id="customerViewMeta" class="truncate text-xs text-gray-500"></p>
+            </div>
+            <button id="editBtn" type="button" class="control-3d flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-gray-700 transition hover:bg-gray-100 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16a34a]" aria-label="Edit customer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true">
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+      <main class="px-4 pb-10 pt-4">
+        <div id="quickMarkCard" class="depth-card rounded-3xl border border-gray-100 bg-white p-4 shadow-sm" aria-live="polite"></div>
+
+        <div class="depth-card mt-4 rounded-3xl border border-gray-100 bg-white p-2 shadow-sm">
+          <div class="flex items-center justify-between gap-2 px-1">
+            <button id="prevMonthBtn" type="button" class="control-3d flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gray-50 text-gray-700 transition hover:bg-gray-100 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16a34a]" aria-label="Previous month">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true">
+                <path d="m15 18-6-6 6-6"></path>
+              </svg>
+            </button>
+            <div class="min-w-0 text-center">
+              <h2 id="calendarMonthLabel" class="truncate text-base font-extrabold text-gray-950"></h2>
+              <p class="text-[11px] text-gray-400">Tap a date to cycle status</p>
+            </div>
+            <button id="nextMonthBtn" type="button" class="control-3d flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gray-50 text-gray-700 transition hover:bg-gray-100 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16a34a]" aria-label="Next month">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true">
+                <path d="m9 18 6-6-6-6"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="mt-3 grid grid-cols-7 gap-1 px-0.5">
+            <div class="text-center text-[10px] font-bold uppercase tracking-wide text-gray-400">Sun</div>
+            <div class="text-center text-[10px] font-bold uppercase tracking-wide text-gray-400">Mon</div>
+            <div class="text-center text-[10px] font-bold uppercase tracking-wide text-gray-400">Tue</div>
+            <div class="text-center text-[10px] font-bold uppercase tracking-wide text-gray-400">Wed</div>
+            <div class="text-center text-[10px] font-bold uppercase tracking-wide text-gray-400">Thu</div>
+            <div class="text-center text-[10px] font-bold uppercase tracking-wide text-gray-400">Fri</div>
+            <div class="text-center text-[10px] font-bold uppercase tracking-wide text-gray-400">Sat</div>
+          </div>
+          <div id="calendarGrid" class="mt-1 grid grid-cols-7 gap-1"></div>
+          <div class="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t border-gray-100 pt-3 text-[11px] text-gray-500">
+            <span class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-gray-300"></span>Unmarked</span>
+            <span class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-[#16a34a]"></span>Delivered</span>
+            <span class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-[#dc2626]"></span>Not delivered</span>
+          </div>
+        </div>
+
+        <div id="summaryContainer" class="mt-4"></div>
+      </main>
+    </section>
+  </div>
+
+  <div id="customerModal" class="hidden fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="customerModalTitle">
+    <div class="absolute inset-0 bg-gray-950/45 backdrop-blur-[2px]" data-close-customer-modal></div>
+    <div class="panel-3d modal-sheet sheet-in relative flex w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl">
+      <div class="mx-auto mt-2.5 h-1.5 w-10 shrink-0 rounded-full bg-gray-200 sm:hidden"></div>
+      <div class="flex shrink-0 items-center justify-between border-b border-gray-100 px-5 py-3">
+        <h2 id="customerModalTitle" class="text-lg font-extrabold text-gray-950">Add Customer</h2>
+        <button type="button" data-close-customer-modal class="-mr-1 flex h-11 w-11 items-center justify-center rounded-full text-gray-500 transition hover:bg-gray-100 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16a34a]" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true">
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <form id="customerForm" class="safe-bottom overflow-y-auto px-5 pt-4" novalidate>
+        <div>
+          <label for="customerNameInput" class="block text-sm font-bold text-gray-800">Customer name <span class="text-[#dc2626]">*</span></label>
+          <input id="customerNameInput" type="text" maxlength="80" autocomplete="name" placeholder="e.g. Meera Sharma" class="mt-1.5 h-12 w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 text-base text-gray-900 outline-none placeholder:text-gray-400 focus:border-[#16a34a] focus:bg-white focus:ring-2 focus:ring-green-100" required>
+          <p id="nameError" class="mt-1 hidden text-xs font-medium text-[#dc2626]" role="alert"></p>
+        </div>
+        <div class="mt-4">
+          <label for="customerPhoneInput" class="block text-sm font-bold text-gray-800">Phone number <span class="text-xs font-normal text-gray-400">(optional)</span></label>
+          <input id="customerPhoneInput" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="10-digit mobile number" class="mt-1.5 h-12 w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 text-base text-gray-900 outline-none placeholder:text-gray-400 focus:border-[#16a34a] focus:bg-white focus:ring-2 focus:ring-green-100">
+          <p id="phoneError" class="mt-1 hidden text-xs font-medium text-[#dc2626]" role="alert"></p>
+        </div>
+        <div class="mt-4">
+          <label for="customerRateInput" class="block text-sm font-bold text-gray-800">Rate per dabba <span class="text-[#dc2626]">*</span></label>
+          <div class="relative mt-1.5">
+            <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-base font-semibold text-gray-400">₹</span>
+            <input id="customerRateInput" type="number" inputmode="decimal" min="0" step="0.01" placeholder="100" class="h-12 w-full rounded-xl border border-gray-200 bg-gray-50 pl-8 pr-3.5 text-base text-gray-900 outline-none placeholder:text-gray-400 focus:border-[#16a34a] focus:bg-white focus:ring-2 focus:ring-green-100" required>
+          </div>
+          <p id="rateError" class="mt-1 hidden text-xs font-medium text-[#dc2626]" role="alert"></p>
+        </div>
+        <div class="mt-4">
+          <label for="customerNotesInput" class="block text-sm font-bold text-gray-800">Notes <span class="text-xs font-normal text-gray-400">(optional)</span></label>
+          <textarea id="customerNotesInput" rows="2" maxlength="300" placeholder="e.g. Low salt, lunch only" class="mt-1.5 w-full resize-none rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-3 text-base text-gray-900 outline-none placeholder:text-gray-400 focus:border-[#16a34a] focus:bg-white focus:ring-2 focus:ring-green-100"></textarea>
+        </div>
+        <div class="mt-5 grid grid-cols-2 gap-3">
+          <button type="button" data-close-customer-modal class="btn-secondary-3d flex min-h-[48px] items-center justify-center rounded-xl border border-gray-200 bg-white px-4 text-sm font-bold text-gray-700 transition hover:bg-gray-50 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-900 focus-visible:ring-offset-2">Cancel</button>
+          <button type="submit" class="btn-primary-3d flex min-h-[48px] items-center justify-center rounded-xl bg-[#16a34a] px-4 text-sm font-bold text-white shadow-sm transition hover:bg-[#15803d] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16a34a] focus-visible:ring-offset-2">Save Customer</button>
+        </div>
+        <button id="deleteCustomerBtn" type="button" class="btn-danger-3d mt-4 hidden min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 text-sm font-bold text-[#dc2626] transition hover:bg-red-100 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] focus-visible:ring-offset-2">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true">
+            <path d="M3 6h18"></path>
+            <path d="M8 6V4h8v2"></path>
+            <path d="M19 6l-1 14H6L5 6"></path>
+            <path d="M10 11v5"></path>
+            <path d="M14 11v5"></path>
+          </svg>
+          Delete Customer
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="absolute inset-0 bg-gray-950/45 backdrop-blur-[2px]" data-close-settings></div>
+    <div class="panel-3d modal-sheet sheet-in relative flex w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl">
+      <div class="mx-auto mt-2.5 h-1.5 w-10 shrink-0 rounded-full bg-gray-200 sm:hidden"></div>
+      <div class="flex shrink-0 items-center justify-between border-b border-gray-100 px-5 py-3">
+        <h2 id="settingsTitle" class="text-lg font-extrabold text-gray-950">Settings</h2>
+        <button type="button" data-close-settings class="-mr-1 flex h-11 w-11 items-center justify-center rounded-full text-gray-500 transition hover:bg-gray-100 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16a34a]" aria-label="Close settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true">
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="safe-bottom overflow-y-auto px-5 pt-4">
+        <div class="rounded-2xl bg-gray-50 p-4">
+          <div class="flex items-start gap-3">
+            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-gray-500 shadow-sm">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true">
+                <rect x="4" y="10" width="16" height="10" rx="2"></rect>
+                <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+              </svg>
+            </div>
+            <p class="text-sm leading-6 text-gray-600">Your data stays privately on this device. Export a backup before switching phones or clearing browser data.</p>
+          </div>
+        </div>
+        <div class="mt-4 space-y-3">
+          <button id="exportBtn" type="button" class="settings-row flex min-h-[60px] w-full items-center gap-3 rounded-2xl border border-gray-200 bg-white p-3 text-left transition hover:bg-gray-50 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16a34a] focus-visible:ring-offset-2">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-green-50 text-[#15803d]">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true">
+                <path d="M12 3v12"></path>
+                <path d="m7 10 5 5 5-5"></path>
+                <path d="M5 21h14"></path>
+              </svg>
+            </span>
+            <span class="min-w-0 flex-1">
+              <span class="block text-sm font-bold text-gray-900">Export Backup (JSON)</span>
+              <span class="block text-xs text-gray-500">Download all data as a JSON file</span>
+            </span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0 text-gray-400" aria-hidden="true">
+              <path d="m9 18 6-6-6-6"></path>
+            </svg>
+          </button>
+          <button id="importBtn" type="button" class="settings-row flex min-h-[60px] w-full items-center gap-3 rounded-2xl border border-gray-200 bg-white p-3 text-left transition hover:bg-gray-50 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16a34a] focus-visible:ring-offset-2">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gray-100 text-gray-600">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true">
+                <path d="M12 21V9"></path>
+                <path d="m17 14-5-5-5 5"></path>
+                <path d="M5 3h14"></path>
+              </svg>
+            </span>
+            <span class="min-w-0 flex-1">
+              <span class="block text-sm font-bold text-gray-900">Import Backup (JSON)</span>
+              <span class="block text-xs text-gray-500">Restore data from a JSON backup</span>
+            </span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0 text-gray-400" aria-hidden="true">
+              <path d="m9 18 6-6-6-6"></path>
+            </svg>
+          </button>
+          <input id="importFile" type="file" accept="application/json,.json" class="hidden">
+        </div>
+        <p id="storageInfo" class="mt-4 text-center text-xs text-gray-400"></p>
+        <p class="mt-2 text-center text-[11px] text-gray-300">Dabba Tracker v1.0</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="confirmModal" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+    <div class="absolute inset-0 bg-gray-950/50 backdrop-blur-[2px]" data-confirm-cancel></div>
+    <div class="panel-3d pop-in relative w-full max-w-sm rounded-3xl bg-white p-5 shadow-2xl">
+      <h2 id="confirmTitle" class="text-lg font-extrabold text-gray-950"></h2>
+      <p id="confirmMessage" class="mt-2 text-sm leading-6 text-gray-600"></p>
+      <div class="mt-5 grid grid-cols-2 gap-3">
+        <button id="confirmCancel" type="button" class="btn-secondary-3d flex min-h-[44px] items-center justify-center rounded-xl border border-gray-200 bg-white px-4 text-sm font-bold text-gray-700 transition hover:bg-gray-50 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-900 focus-visible:ring-offset-2">Cancel</button>
+        <button id="confirmOk" type="button" class="btn-dark-3d flex min-h-[44px] items-center justify-center rounded-xl bg-gray-950 px-4 text-sm font-bold text-white transition hover:bg-gray-800 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-900 focus-visible:ring-offset-2">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "dabbaTracker.v1";
+      const MONTHS_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      const WEEKDAYS_LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+      const els = {
+        homeView: document.getElementById("homeView"),
+        customerView: document.getElementById("customerView"),
+        settingsBtn: document.getElementById("settingsBtn"),
+        searchInput: document.getElementById("searchInput"),
+        clearSearchBtn: document.getElementById("clearSearchBtn"),
+        customerList: document.getElementById("customerList"),
+        addCustomerBtn: document.getElementById("addCustomerBtn"),
+        backBtn: document.getElementById("backBtn"),
+        editBtn: document.getElementById("editBtn"),
+        customerViewName: document.getElementById("customerViewName"),
+        customerViewMeta: document.getElementById("customerViewMeta"),
+        quickMarkCard: document.getElementById("quickMarkCard"),
+        prevMonthBtn: document.getElementById("prevMonthBtn"),
+        nextMonthBtn: document.getElementById("nextMonthBtn"),
+        calendarMonthLabel: document.getElementById("calendarMonthLabel"),
+        calendarGrid: document.getElementById("calendarGrid"),
+        summaryContainer: document.getElementById("summaryContainer"),
+        customerModal: document.getElementById("customerModal"),
+        customerModalTitle: document.getElementById("customerModalTitle"),
+        customerForm: document.getElementById("customerForm"),
+        customerNameInput: document.getElementById("customerNameInput"),
+        customerPhoneInput: document.getElementById("customerPhoneInput"),
+        customerRateInput: document.getElementById("customerRateInput"),
+        customerNotesInput: document.getElementById("customerNotesInput"),
+        nameError: document.getElementById("nameError"),
+        phoneError: document.getElementById("phoneError"),
+        rateError: document.getElementById("rateError"),
+        deleteCustomerBtn: document.getElementById("deleteCustomerBtn"),
+        settingsModal: document.getElementById("settingsModal"),
+        exportBtn: document.getElementById("exportBtn"),
+        importBtn: document.getElementById("importBtn"),
+        importFile: document.getElementById("importFile"),
+        storageInfo: document.getElementById("storageInfo"),
+        confirmModal: document.getElementById("confirmModal"),
+        confirmTitle: document.getElementById("confirmTitle"),
+        confirmMessage: document.getElementById("confirmMessage"),
+        confirmCancel: document.getElementById("confirmCancel"),
+        confirmOk: document.getElementById("confirmOk"),
+        toast: document.getElementById("toast")
+      };
+
+      let state = { version: 1, customers: [] };
+      let activeCustomerId = null;
+      let selectedMonth = startOfMonth(new Date());
+      let editingCustomerId = null;
+      let confirmResolver = null;
+      let toastTimer = null;
+      let loadWarning = false;
+      let storageWarningShown = false;
+
+      function init() {
+        state = loadState();
+        bindEvents();
+        renderHome();
+        updateModalLock();
+        if (loadWarning) {
+          showToast("Could not read saved data in this browser.", "error");
+        }
+      }
+
+      function bindEvents() {
+        els.settingsBtn.addEventListener("click", openSettings);
+        els.addCustomerBtn.addEventListener("click", function () {
+          openCustomerModal();
+        });
+        els.searchInput.addEventListener("input", handleSearchInput);
+        els.clearSearchBtn.addEventListener("click", clearSearch);
+        els.customerList.addEventListener("click", handleCustomerListClick);
+        if (window.matchMedia("(hover: hover) and (pointer: fine)").matches && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          els.customerList.addEventListener("pointermove", handleCustomerTiltMove);
+          els.customerList.addEventListener("pointerout", handleCustomerTiltOut);
+        }
+        els.backBtn.addEventListener("click", showHome);
+        els.editBtn.addEventListener("click", function () {
+          if (activeCustomerId) openCustomerModal(activeCustomerId);
+        });
+        els.prevMonthBtn.addEventListener("click", function () {
+          shiftMonth(-1);
+        });
+        els.nextMonthBtn.addEventListener("click", function () {
+          shiftMonth(1);
+        });
+        els.quickMarkCard.addEventListener("click", handleQuickMarkClick);
+        els.calendarGrid.addEventListener("click", handleCalendarClick);
+        els.summaryContainer.addEventListener("click", handleSummaryClick);
+        els.customerForm.addEventListener("submit", handleCustomerSubmit);
+        els.deleteCustomerBtn.addEventListener("click", handleDeleteCustomer);
+        els.exportBtn.addEventListener("click", exportBackup);
+        els.importBtn.addEventListener("click", function () {
+          els.importFile.click();
+        });
+        els.importFile.addEventListener("change", handleImportSelection);
+        els.confirmCancel.addEventListener("click", function () {
+          resolveConfirm(false);
+        });
+        els.confirmOk.addEventListener("click", function () {
+          resolveConfirm(true);
+        });
+
+        document.querySelectorAll("[data-close-customer-modal]").forEach(function (button) {
+          button.addEventListener("click", closeCustomerModal);
+        });
+        document.querySelectorAll("[data-close-settings]").forEach(function (button) {
+          button.addEventListener("click", closeSettings);
+        });
+        document.querySelectorAll("[data-confirm-cancel]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            resolveConfirm(false);
+          });
+        });
+
+        els.customerNameInput.addEventListener("input", function () {
+          setFieldError(els.customerNameInput, els.nameError, "");
+        });
+        els.customerPhoneInput.addEventListener("input", function () {
+          setFieldError(els.customerPhoneInput, els.phoneError, "");
+        });
+        els.customerRateInput.addEventListener("input", function () {
+          setFieldError(els.customerRateInput, els.rateError, "");
+        });
+
+        document.addEventListener("keydown", function (event) {
+          if (event.key !== "Escape") return;
+          if (!els.confirmModal.classList.contains("hidden")) {
+            resolveConfirm(false);
+            return;
+          }
+          if (!els.customerModal.classList.contains("hidden")) {
+            closeCustomerModal();
+            return;
+          }
+          if (!els.settingsModal.classList.contains("hidden")) {
+            closeSettings();
+          }
+        });
+      }
+
+      function loadState() {
+        let raw = null;
+        try {
+          raw = localStorage.getItem(STORAGE_KEY);
+        } catch (error) {
+          loadWarning = true;
+          return { version: 1, customers: [] };
+        }
+        if (!raw) return { version: 1, customers: [] };
+        try {
+          const parsed = JSON.parse(raw);
+          const normalized = normalizeState(parsed);
+          if (!normalized) throw new Error("Invalid saved data");
+          return normalized;
+        } catch (error) {
+          loadWarning = true;
+          return { version: 1, customers: [] };
+        }
+      }
+
+      function normalizeState(raw) {
+        let customersRaw = null;
+        if (raw && Array.isArray(raw.customers)) {
+          customersRaw = raw.customers;
+        } else if (raw && raw.data && Array.isArray(raw.data.customers)) {
+          customersRaw = raw.data.customers;
+        } else if (Array.isArray(raw)) {
+          customersRaw = raw;
+        }
+        if (!customersRaw) return null;
+
+        const seenIds = new Set();
+        const customers = [];
+        customersRaw.forEach(function (rawCustomer) {
+          const customer = normalizeCustomer(rawCustomer);
+          if (!customer) return;
+          if (seenIds.has(customer.id)) customer.id = uid();
+          seenIds.add(customer.id);
+          customers.push(customer);
+        });
+        return { version: 1, customers: customers };
+      }
+
+      function normalizeCustomer(raw) {
+        if (!raw || typeof raw !== "object") return null;
+        const name = String(raw.name == null ? "" : raw.name).trim().slice(0, 80);
+        if (!name) return null;
+
+        let id = raw.id == null ? "" : String(raw.id).replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 100);
+        if (!id) id = uid();
+
+        let rate = Number(raw.rate);
+        if (!Number.isFinite(rate) || rate < 0) rate = 0;
+        rate = Math.round(rate * 100) / 100;
+
+        const months = {};
+        if (raw.months && typeof raw.months === "object" && !Array.isArray(raw.months)) {
+          Object.keys(raw.months).forEach(function (monthKey) {
+            if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(monthKey)) return;
+            const rawMonth = raw.months[monthKey];
+            if (!rawMonth || typeof rawMonth !== "object") return;
+            const days = {};
+            if (rawMonth.days && typeof rawMonth.days === "object" && !Array.isArray(rawMonth.days)) {
+              Object.keys(rawMonth.days).forEach(function (dayKey) {
+                const status = rawMonth.days[dayKey];
+                if (/^\d{4}-\d{2}-\d{2}$/.test(dayKey) && (status === "delivered" || status === "missed")) {
+                  days[dayKey] = status;
+                }
+              });
+            }
+            months[monthKey] = { days: days, paid: rawMonth.paid === true };
+          });
+        }
+
+        return {
+          id: id,
+          name: name,
+          phone: normalizePhone(raw.phone),
+          rate: rate,
+          notes: String(raw.notes == null ? "" : raw.notes).trim().slice(0, 300),
+          months: months
+        };
+      }
+
+      function persist() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          return true;
+        } catch (error) {
+          if (!storageWarningShown) {
+            storageWarningShown = true;
+            showToast("Could not save data in this browser.", "error");
+          }
+          return false;
+        }
+      }
+
+      function uid() {
+        if (window.crypto && typeof window.crypto.randomUUID === "function") {
+          return window.crypto.randomUUID();
+        }
+        return "c_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
+      }
+
+      function pad2(value) {
+        return String(value).padStart(2, "0");
+      }
+
+      function startOfMonth(date) {
+        return new Date(date.getFullYear(), date.getMonth(), 1);
+      }
+
+      function dateKeyFromParts(year, monthIndex, day) {
+        return String(year) + "-" + pad2(monthIndex + 1) + "-" + pad2(day);
+      }
+
+      function dateKey(date) {
+        return dateKeyFromParts(date.getFullYear(), date.getMonth(), date.getDate());
+      }
+
+      function monthKeyFromDate(date) {
+        return String(date.getFullYear()) + "-" + pad2(date.getMonth() + 1);
+      }
+
+      function normalizePhone(value) {
+        let digits = String(value == null ? "" : value).replace(/\D/g, "");
+        if (digits.length === 12 && digits.indexOf("91") === 0) {
+          digits = digits.slice(2);
+        }
+        return digits;
+      }
+
+      function formatPhoneForDisplay(phone) {
+        const digits = normalizePhone(phone);
+        if (digits.length === 10) {
+          return digits.slice(0, 5) + " " + digits.slice(5);
+        }
+        return phone || "";
+      }
+
+      function formatNumber(value) {
+        const number = Number(value) || 0;
+        return number.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+      }
+
+      function formatMoney(value) {
+        const number = Number(value) || 0;
+        const hasDecimals = Math.abs(number - Math.round(number)) > 0.001;
+        return "₹" + number.toLocaleString("en-IN", {
+          minimumFractionDigits: hasDecimals ? 2 : 0,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function escapeHtml(value) {
+        const characters = {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        };
+        return String(value == null ? "" : value).replace(/[&<>"']/g, function (character) {
+          return characters[character];
+        });
+      }
+
+      function getInitials(name) {
+        const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+        if (!parts.length) return "?";
+        const first = Array.from(parts[0])[0] || "";
+        const last = parts.length > 1 ? (Array.from(parts[parts.length - 1])[0] || "") : "";
+        return (first + last).toUpperCase();
+      }
+
+      function getCustomer(id) {
+        return state.customers.find(function (customer) {
+          return customer.id === id;
+        }) || null;
+      }
+
+      function getActiveCustomer() {
+        return activeCustomerId ? getCustomer(activeCustomerId) : null;
+      }
+
+      function ensureMonthRecord(customer, monthKey) {
+        if (!customer.months || typeof customer.months !== "object") {
+          customer.months = {};
+        }
+        if (!customer.months[monthKey]) {
+          customer.months[monthKey] = { days: {}, paid: false };
+        }
+        const record = customer.months[monthKey];
+        if (!record.days || typeof record.days !== "object") {
+          record.days = {};
+        }
+        if (typeof record.paid !== "boolean") {
+          record.paid = Boolean(record.paid);
+        }
+        return record;
+      }
+
+      function getMonthSummary(customer, monthKey) {
+        const record = customer.months ? customer.months[monthKey] : null;
+        let delivered = 0;
+        let missed = 0;
+        if (record && record.days) {
+          Object.keys(record.days).forEach(function (dayKey) {
+            if (dayKey.indexOf(monthKey + "-") !== 0) return;
+            if (record.days[dayKey] === "delivered") delivered += 1;
+            if (record.days[dayKey] === "missed") missed += 1;
+          });
+        }
+        const rate = Number(customer.rate) || 0;
+        return {
+          delivered: delivered,
+          missed: missed,
+          rate: rate,
+          total: delivered * rate,
+          paid: Boolean(record && record.paid)
+        };
+      }
+
+      function renderHome() {
+        const query = els.searchInput.value.trim();
+        const normalizedQuery = query.toLowerCase();
+        const currentMonthKey = monthKeyFromDate(new Date());
+
+        if (!state.customers.length) {
+          els.customerList.innerHTML =
+            '<div class="depth-card mt-5 rounded-3xl border border-dashed border-gray-300 bg-white/70 px-6 py-10 text-center">' +
+              '<div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-green-50 text-[#16a34a]">' +
+                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-8 w-8" aria-hidden="true">' +
+                  '<path d="M4 11h16a1 1 0 0 1 1 1 8 8 0 0 1-8 8h-2a8 8 0 0 1-8-8 1 1 0 0 1 1-1z"></path>' +
+                  '<path d="M7 22h10"></path>' +
+                  '<path d="M9 3v3"></path>' +
+                  '<path d="M12 2v4"></path>' +
+                  '<path d="M15 3v3"></path>' +
+                '</svg>' +
+              '</div>' +
+              '<h2 class="mt-4 text-lg font-extrabold text-gray-950">No customers yet</h2>' +
+              '<p class="mx-auto mt-1 max-w-xs text-sm leading-6 text-gray-500">Add your first customer to start tracking daily deliveries and monthly bills.</p>' +
+              '<button type="button" data-action="add-customer" class="btn-primary-3d mt-5 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#16a34a] px-5 text-sm font-bold text-white shadow-sm transition hover:bg-[#15803d] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16a34a] focus-visible:ring-offset-2">' +
+                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>' +
+                'Add Customer' +
+              '</button>' +
+            '</div>';
+          return;
+        }
+
+        const filteredCustomers = normalizedQuery
+          ? state.customers.filter(function (customer) {
+              const haystack = (customer.name + " " + (customer.phone || "") + " " + (customer.notes || "")).toLowerCase();
+              return haystack.indexOf(normalizedQuery) !== -1;
+            })
+          : state.customers;
+
+        if (!filteredCustomers.length) {
+          els.customerList.innerHTML =
+            '<div class="depth-card mt-5 rounded-3xl border border-dashed border-gray-300 bg-white/70 px-6 py-10 text-center">' +
+              '<div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-gray-100 text-gray-400">' +
+                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg>' +
+              '</div>' +
+              '<h2 class="mt-4 text-base font-extrabold text-gray-950">No matches found</h2>' +
+              '<p class="mx-auto mt-1 max-w-xs text-sm leading-6 text-gray-500">No customers match “' + escapeHtml(query) + '”.</p>' +
+              '<button type="button" data-action="clear-search" class="btn-secondary-3d mt-4 inline-flex min-h-[44px] items-center justify-center rounded-xl border border-gray-200 bg-white px-5 text-sm font-bold text-gray-700 transition hover:bg-gray-50 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-900 focus-visible:ring-offset-2">Clear search</button>' +
+            '</div>';
+          return;
+        }
+
+        const cards = filteredCustomers.map(function (customer) {
+          return customerCardMarkup(customer, currentMonthKey);
+        }).join("");
+
+        els.customerList.innerHTML =
+          '<div class="mb-2 flex items-center justify-between px-1">' +
+            '<h2 class="text-[11px] font-bold uppercase tracking-wider text-gray-400">' + (normalizedQuery ? "Search results" : "Customers") + '</h2>' +
+            '<span class="text-[11px] font-semibold text-gray-400">' + filteredCustomers.length + '</span>' +
+          '</div>' +
+          '<div class="space-y-3">' + cards + '</div>';
+      }
+
+      function customerCardMarkup(customer, currentMonthKey) {
+        const summary = getMonthSummary(customer, currentMonthKey);
+        const noteMarkup = customer.notes
+          ? '<p class="line-clamp-2 mt-1.5 text-xs leading-5 text-gray-500">' + escapeHtml(customer.notes) + '</p>'
+          : "";
+
+        return '<button type="button" data-customer-id="' + escapeHtml(customer.id) + '" class="customer-card group block w-full rounded-2xl border border-gray-100 bg-white p-4 text-left shadow-sm transition hover:border-gray-200 hover:bg-gray-50/40 active:scale-[0.995] active:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16a34a] focus-visible:ring-offset-2">' +
+          '<div class="flex items-start gap-3">' +
+            '<div class="customer-avatar flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-green-50 text-sm font-extrabold text-[#15803d]">' + escapeHtml(getInitials(customer.name)) + '</div>' +
+            '<div class="min-w-0 flex-1">' +
+              '<div class="flex items-center justify-between gap-2">' +
+                '<h3 class="truncate text-base font-extrabold leading-6 text-gray-950">' + escapeHtml(customer.name) + '</h3>' +
+                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0 text-gray-300 transition group-hover:text-gray-500" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>' +
+              '</div>' +
+              '<p class="mt-0.5 truncate text-sm text-gray-600">' +
+                '<span class="font-bold text-[#15803d]">' + summary.delivered + ' Delivered</span>' +
+                '<span class="mx-1.5 text-gray-300">•</span>' +
+                '<span class="font-bold text-gray-900">' + formatMoney(summary.total) + '</span>' +
+              '</p>' +
+              noteMarkup +
+            '</div>' +
+          '</div>' +
+        '</button>';
+      }
+
+      function handleSearchInput() {
+        const hasQuery = els.searchInput.value.trim().length > 0;
+        els.clearSearchBtn.classList.toggle("hidden", !hasQuery);
+        renderHome();
+      }
+
+      function clearSearch() {
+        els.searchInput.value = "";
+        els.clearSearchBtn.classList.add("hidden");
+        renderHome();
+        els.searchInput.focus();
+      }
+
+      function handleCustomerListClick(event) {
+        const emptyAddButton = event.target.closest('[data-action="add-customer"]');
+        if (emptyAddButton) {
+          openCustomerModal();
+          return;
+        }
+        const clearButton = event.target.closest('[data-action="clear-search"]');
+        if (clearButton) {
+          clearSearch();
+          return;
+        }
+        const card = event.target.closest("[data-customer-id]");
+        if (card) {
+          showCustomer(card.getAttribute("data-customer-id"));
+        }
+      }
+
+      function handleCustomerTiltMove(event) {
+        const card = event.target.closest(".customer-card");
+        if (!card) return;
+        const rect = card.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const px = (event.clientX - rect.left) / rect.width - 0.5;
+        const py = (event.clientY - rect.top) / rect.height - 0.5;
+        card.style.setProperty("--rx", (py * -7).toFixed(2) + "deg");
+        card.style.setProperty("--ry", (px * 7).toFixed(2) + "deg");
+        card.style.setProperty("--tz", "8px");
+      }
+
+      function handleCustomerTiltOut(event) {
+        const card = event.target.closest(".customer-card");
+        if (!card) return;
+        if (event.relatedTarget && card.contains(event.relatedTarget)) return;
+        card.style.setProperty("--rx", "0deg");
+        card.style.setProperty("--ry", "0deg");
+        card.style.setProperty("--tz", "0px");
+      }
+
+      function showHome() {
+        activeCustomerId = null;
+        els.customerView.classList.add("hidden");
+        els.homeView.classList.remove("hidden");
+        document.title = "Dabba Tracker";
+        renderHome();
+        window.scrollTo(0, 0);
+      }
+
+      function showCustomer(id) {
+        const customer = getCustomer(id);
+        if (!customer) return;
+        activeCustomerId = id;
+        selectedMonth = startOfMonth(new Date());
+        els.homeView.classList.add("hidden");
+        els.customerView.classList.remove("hidden");
+        document.title = customer.name + " • Dabba Tracker";
+        renderCustomerView();
+        window.scrollTo(0, 0);
+      }
+
+      function renderCustomerView() {
+        const customer = getActiveCustomer();
+        if (!customer) {
+          showHome();
+          return;
+        }
+        els.customerViewName.textContent = customer.name;
+        const metaParts = ["₹" + formatNumber(customer.rate) + " per dabba"];
+        if (customer.phone) metaParts.push(formatPhoneForDisplay(customer.phone));
+        els.customerViewMeta.textContent = metaParts.join(" • ");
+        renderQuickMark(customer);
+        renderCalendar(customer);
+        renderSummary(customer);
+      }
+
+      function renderQuickMark(customer) {
+        const today = new Date();
+        const todayKey = dateKey(today);
+        const currentRecord = customer.months ? customer.months[monthKeyFromDate(today)] : null;
+        const currentStatus = currentRecord && currentRecord.days ? currentRecord.days[todayKey] : null;
+
+        let badge = '<span class="inline-flex min-h-[28px] items-center rounded-full bg-gray-100 px-2.5 text-[11px] font-bold text-gray-500">Not marked</span>';
+        if (currentStatus === "delivered") {
+          badge = '<span class="inline-flex min-h-[28px] items-center rounded-full bg-green-50 px-2.5 text-[11px] font-bold text-[#15803d]">Delivered</span>';
+        } else if (currentStatus === "missed") {
+          badge = '<span class="inline-flex min-h-[28px] items-center rounded-full bg-red-50 px-2.5 text-[11px] font-bold text-[#b91c1c]">Not delivered</span>';
+        }
+
+        const deliveredClasses = currentStatus === "delivered"
+          ? "tactile-green"
+          : "tactile-outline-green";
+        const missedClasses = currentStatus === "missed"
+          ? "tactile-red"
+          : "tactile-outline-red";
+
+        els.quickMarkCard.innerHTML =
+          '<div class="flex items-start justify-between gap-3">' +
+            '<div class="min-w-0">' +
+              '<p class="text-sm font-extrabold text-gray-950">Quick mark today</p>' +
+              '<p class="mt-0.5 text-xs text-gray-500">' + WEEKDAYS_LONG[today.getDay()] + ', ' + today.getDate() + ' ' + MONTHS_LONG[today.getMonth()] + '</p>' +
+            '</div>' +
+            badge +
+          '</div>' +
+          '<div class="mt-3 grid grid-cols-2 gap-2.5">' +
+            '<button type="button" data-action="mark-delivered" aria-pressed="' + String(currentStatus === "delivered") + '" class="' + deliveredClasses + ' flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl border-2 px-3 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16a34a] focus-visible:ring-offset-2">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg>' +
+              'Delivered' +
+            '</button>' +
+            '<button type="button" data-action="mark-missed" aria-pressed="' + String(currentStatus === "missed") + '" class="' + missedClasses + ' flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl border-2 px-3 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] focus-visible:ring-offset-2">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>' +
+              'Not Delivered' +
+            '</button>' +
+          '</div>';
+      }
+
+      function renderCalendar(customer) {
+        const year = selectedMonth.getFullYear();
+        const monthIndex = selectedMonth.getMonth();
+        const monthKey = monthKeyFromDate(selectedMonth);
+        const record = customer.months ? customer.months[monthKey] : null;
+        const days = record && record.days ? record.days : {};
+        const firstDay = new Date(year, monthIndex, 1).getDay();
+        const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+        const todayKey = dateKey(new Date());
+
+        els.calendarMonthLabel.textContent = MONTHS_LONG[monthIndex] + " " + year;
+
+        let cells = "";
+        for (let blank = 0; blank < firstDay; blank += 1) {
+          cells += '<div aria-hidden="true" class="min-h-[44px]"></div>';
+        }
+
+        for (let day = 1; day <= daysInMonth; day += 1) {
+          const key = dateKeyFromParts(year, monthIndex, day);
+          const status = days[key];
+          const isToday = key === todayKey;
+          const weekday = WEEKDAYS_LONG[new Date(year, monthIndex, day).getDay()];
+          const statusLabel = status === "delivered" ? "Delivered" : status === "missed" ? "Not delivered" : "Unmarked";
+          const dataStatus = status === "delivered" ? "delivered" : status === "missed" ? "missed" : "unmarked";
+
+          cells += '<button type="button" data-date="' + key + '" data-status="' + dataStatus + '" class="calendar-day flex min-h-[44px] items-center justify-center rounded-xl text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-900 focus-visible:ring-offset-2' + (isToday ? " date-today" : "") + '" aria-label="' + weekday + ', ' + day + ' ' + MONTHS_LONG[monthIndex] + ' ' + year + (isToday ? ", today" : "") + ', ' + statusLabel + '. Tap to change status.">' + day + '</button>';
+        }
+
+        const usedCells = firstDay + daysInMonth;
+        const trailingBlanks = (7 - (usedCells % 7)) % 7;
+        for (let blank = 0; blank < trailingBlanks; blank += 1) {
+          cells += '<div aria-hidden="true" class="min-h-[44px]"></div>';
+        }
+
+        els.calendarGrid.innerHTML = cells;
+      }
+
+      function renderSummary(customer) {
+        const monthKey = monthKeyFromDate(selectedMonth);
+        const summary = getMonthSummary(customer, monthKey);
+        const monthLabel = MONTHS_LONG[selectedMonth.getMonth()] + " " + selectedMonth.getFullYear();
+        const paidText = summary.paid ? "Marked as paid" : "Not paid yet";
+
+        els.summaryContainer.innerHTML =
+          '<div class="depth-card rounded-3xl border border-gray-100 bg-white p-4 shadow-sm">' +
+            '<div class="flex items-start justify-between gap-3">' +
+              '<div>' +
+                '<h2 class="text-base font-extrabold text-gray-950">Monthly Summary</h2>' +
+                '<p class="mt-0.5 text-xs text-gray-500">' + monthLabel + '</p>' +
+              '</div>' +
+              '<span class="rounded-full bg-gray-100 px-2.5 py-1 text-[11px] font-bold text-gray-500">' + summary.delivered + ' / ' + (summary.delivered + summary.missed) + ' days</span>' +
+            '</div>' +
+            '<div class="mt-3 grid grid-cols-2 gap-2.5">' +
+              '<div class="stat-3d-green rounded-2xl bg-green-50 p-3">' +
+                '<div class="flex items-center gap-1.5">' +
+                  '<span class="h-2 w-2 rounded-full bg-[#16a34a]"></span>' +
+                  '<span class="text-[11px] font-bold uppercase tracking-wide text-[#15803d]">Delivered</span>' +
+                '</div>' +
+                '<p class="mt-1 text-2xl font-extrabold leading-8 text-[#15803d]">' + summary.delivered + '<span class="ml-1 text-xs font-bold">days</span></p>' +
+              '</div>' +
+              '<div class="stat-3d-red rounded-2xl bg-red-50 p-3">' +
+                '<div class="flex items-center gap-1.5">' +
+                  '<span class="h-2 w-2 rounded-full bg-[#dc2626]"></span>' +
+                  '<span class="text-[11px] font-bold uppercase tracking-wide text-[#b91c1c]">Not Delivered</span>' +
+                '</div>' +
+                '<p class="mt-1 text-2xl font-extrabold leading-8 text-[#b91c1c]">' + summary.missed + '<span class="ml-1 text-xs font-bold">days</span></p>' +
+              '</div>' +
+            '</div>' +
+            '<div class="mt-4 overflow-hidden rounded-2xl border border-gray-100">' +
+              '<div class="flex items-center justify-between px-3 py-3 text-sm">' +
+                '<span class="text-gray-500">Rate per dabba</span>' +
+                '<span class="font-bold text-gray-900">' + formatMoney(summary.rate) + '</span>' +
+              '</div>' +
+              '<div class="bill-3d flex items-center justify-between border-t border-green-100 bg-green-50 px-3 py-3">' +
+                '<span class="text-sm font-bold text-[#166534]">Total Bill</span>' +
+                '<span class="text-2xl font-extrabold tracking-tight text-[#166534]">' + formatMoney(summary.total) + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="mt-3 flex items-center justify-between gap-3 rounded-2xl bg-gray-50 px-3 py-2">' +
+              '<div>' +
+                '<p class="text-sm font-bold text-gray-900">Payment status</p>' +
+                '<p class="text-xs ' + (summary.paid ? "text-[#15803d]" : "text-gray-500") + '">' + paidText + '</p>' +
+              '</div>' +
+              '<button type="button" role="switch" aria-checked="' + String(summary.paid) + '" data-action="toggle-paid" class="flex min-h-[44px] items-center gap-2 rounded-full px-1.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16a34a] focus-visible:ring-offset-2">' +
+                '<span class="text-xs font-bold ' + (summary.paid ? "text-[#15803d]" : "text-gray-500") + '">' + (summary.paid ? "Paid" : "Unpaid") + '</span>' +
+                '<span class="relative h-7 w-12 rounded-full transition-colors ' + (summary.paid ? "bg-[#16a34a]" : "bg-gray-300") + '">' +
+                  '<span class="absolute left-1 top-1 h-5 w-5 rounded-full bg-white shadow-sm transition-transform ' + (summary.paid ? "translate-x-5" : "") + '"></span>' +
+                '</span>' +
+              '</button>' +
+            '</div>' +
+            '<button type="button" data-action="whatsapp" class="wa-3d mt-3 flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-2xl bg-[#25D366] px-4 text-base font-extrabold text-[#053b2a] shadow-sm transition active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2">' +
+              '<svg viewBox="0 0 24 24" fill="currentColor" class="h-5 w-5" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.9-4.45 9.9-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 18.15h-.01a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.11.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.41a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.24 8.24Zm4.52-6.17c-.25-.12-1.47-.72-1.69-.8-.23-.09-.39-.13-.56.12-.16.25-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.48-1.39-1.73-.14-.25-.01-.38.11-.5.11-.11.25-.29.37-.44.12-.14.16-.25.25-.41.08-.16.04-.31-.02-.44-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.48c-.16 0-.43.06-.66.31-.23.25-.86.84-.86 2.05 0 1.21.88 2.38 1 2.54.12.17 1.73 2.64 4.19 3.7.59.25 1.04.4 1.4.51.59.19 1.13.16 1.55.1.47-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.14-1.18-.06-.11-.22-.17-.47-.29Z"></path></svg>' +
+              'Send Bill on WhatsApp' +
+            '</button>' +
+          '</div>';
+      }
+
+      function shiftMonth(offset) {
+        selectedMonth = new Date(selectedMonth.getFullYear(), selectedMonth.getMonth() + offset, 1);
+        const customer = getActiveCustomer();
+        if (!customer) return;
+        renderCalendar(customer);
+        renderSummary(customer);
+      }
+
+      function handleQuickMarkClick(event) {
+        const button = event.target.closest("[data-action]");
+        if (!button) return;
+        const action = button.getAttribute("data-action");
+        if (action === "mark-delivered") {
+          markToday("delivered");
+        } else if (action === "mark-missed") {
+          markToday("missed");
+        }
+      }
+
+      function markToday(status) {
+        const customer = getActiveCustomer();
+        if (!customer) return;
+        const today = new Date();
+        const monthKey = monthKeyFromDate(today);
+        const record = ensureMonthRecord(customer, monthKey);
+        record.days[dateKey(today)] = status;
+        selectedMonth = startOfMonth(today);
+        const saved = persist();
+        renderCustomerView();
+        const action = status === "delivered" ? "mark-delivered" : "mark-missed";
+        const focusTarget = els.quickMarkCard.querySelector('[data-action="' + action + '"]');
+        if (focusTarget) focusTarget.focus({ preventScroll: true });
+        if (saved) {
+          showToast(status === "delivered" ? "Today marked as delivered." : "Today marked as not delivered.");
+        }
+      }
+
+      function handleCalendarClick(event) {
+        const button = event.target.closest("[data-date]");
+        if (!button) return;
+        const customer = getActiveCustomer();
+        if (!customer) return;
+        const dayKey = button.getAttribute("data-date");
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dayKey)) return;
+
+        const monthKey = monthKeyFromDate(selectedMonth);
+        const record = ensureMonthRecord(customer, monthKey);
+        const currentStatus = record.days[dayKey];
+        const nextStatus = currentStatus === "delivered" ? "missed" : currentStatus === "missed" ? null : "delivered";
+
+        if (nextStatus) {
+          record.days[dayKey] = nextStatus;
+        } else {
+          delete record.days[dayKey];
+        }
+
+        if (!Object.keys(record.days).length && !record.paid) {
+          delete customer.months[monthKey];
+        }
+
+        persist();
+        renderQuickMark(customer);
+        renderCalendar(customer);
+        renderSummary(customer);
+
+        const focusTarget = els.calendarGrid.querySelector('[data-date="' + dayKey + '"]');
+        if (focusTarget) focusTarget.focus({ preventScroll: true });
+      }
+
+      function handleSummaryClick(event) {
+        const button = event.target.closest("[data-action]");
+        if (!button) return;
+        const action = button.getAttribute("data-action");
+        if (action === "toggle-paid") {
+          togglePaid();
+        } else if (action === "whatsapp") {
+          sendWhatsAppBill();
+        }
+      }
+
+      function togglePaid() {
+        const customer = getActiveCustomer();
+        if (!customer) return;
+        const record = ensureMonthRecord(customer, monthKeyFromDate(selectedMonth));
+        record.paid = !record.paid;
+        const saved = persist();
+        renderSummary(customer);
+        const focusTarget = els.summaryContainer.querySelector('[data-action="toggle-paid"]');
+        if (focusTarget) focusTarget.focus({ preventScroll: true });
+        if (saved) {
+          showToast(record.paid ? "Month marked as paid." : "Month marked as unpaid.");
+        }
+      }
+
+      function sendWhatsAppBill() {
+        const customer = getActiveCustomer();
+        if (!customer) return;
+        const summary = getMonthSummary(customer, monthKeyFromDate(selectedMonth));
+        const monthLabel = MONTHS_LONG[selectedMonth.getMonth()] + " " + selectedMonth.getFullYear();
+        const message = [
+          "Hello " + customer.name + ",",
+          "Here is your dabba bill for " + monthLabel + ":",
+          "• Delivered: " + summary.delivered + " days",
+          "• Not Delivered: " + summary.missed + " days",
+          "• Rate: ₹" + formatNumber(summary.rate) + "/day",
+          "*Total Amount: " + formatMoney(summary.total) + "*",
+          "Thank you!"
+        ].join("\n");
+
+        const digits = normalizePhone(customer.phone);
+        const recipient = digits.length === 10 ? "91" + digits : digits;
+        const url = "https://wa.me/" + recipient + "?text=" + encodeURIComponent(message);
+        const opened = window.open(url, "_blank");
+        if (opened) {
+          try {
+            opened.opener = null;
+          } catch (error) {
+            void error;
+          }
+        } else {
+          window.location.href = url;
+        }
+      }
+
+      function openCustomerModal(id) {
+        editingCustomerId = id || null;
+        els.customerForm.reset();
+        clearFormErrors();
+
+        if (editingCustomerId) {
+          const customer = getCustomer(editingCustomerId);
+          if (!customer) {
+            editingCustomerId = null;
+            return;
+          }
+          els.customerModalTitle.textContent = "Edit Customer";
+          els.customerNameInput.value = customer.name;
+          els.customerPhoneInput.value = customer.phone || "";
+          els.customerRateInput.value = customer.rate;
+          els.customerNotesInput.value = customer.notes || "";
+          els.deleteCustomerBtn.classList.remove("hidden");
+        } else {
+          els.customerModalTitle.textContent = "Add Customer";
+          els.deleteCustomerBtn.classList.add("hidden");
+        }
+
+        openModal(els.customerModal);
+        window.setTimeout(function () {
+          els.customerNameInput.focus({ preventScroll: true });
+        }, 80);
+      }
+
+      function closeCustomerModal() {
+        closeModal(els.customerModal);
+        editingCustomerId = null;
+        els.customerForm.reset();
+        clearFormErrors();
+      }
+
+      function clearFormErrors() {
+        setFieldError(els.customerNameInput, els.nameError, "");
+        setFieldError(els.customerPhoneInput, els.phoneError, "");
+        setFieldError(els.customerRateInput, els.rateError, "");
+      }
+
+      function setFieldError(input, errorElement, message) {
+        errorElement.textContent = message;
+        errorElement.classList.toggle("hidden", !message);
+        if (message) {
+          input.setAttribute("aria-invalid", "true");
+        } else {
+          input.removeAttribute("aria-invalid");
+        }
+      }
+
+      function handleCustomerSubmit(event) {
+        event.preventDefault();
+        clearFormErrors();
+
+        const name = els.customerNameInput.value.trim();
+        const rawPhone = els.customerPhoneInput.value.trim();
+        const phone = normalizePhone(rawPhone);
+        const rawRate = els.customerRateInput.value.trim();
+        const rate = Number(rawRate);
+        const notes = els.customerNotesInput.value.trim();
+        let firstInvalid = null;
+
+        if (!name) {
+          setFieldError(els.customerNameInput, els.nameError, "Please enter the customer name.");
+          firstInvalid = firstInvalid || els.customerNameInput;
+        }
+
+        if (rawPhone && !/^[6-9]\d{9}$/.test(phone)) {
+          setFieldError(els.customerPhoneInput, els.phoneError, "Enter a valid 10-digit Indian mobile number.");
+          firstInvalid = firstInvalid || els.customerPhoneInput;
+        }
+
+        if (rawRate === "" || !Number.isFinite(rate) || rate < 0) {
+          setFieldError(els.customerRateInput, els.rateError, "Enter a valid rate in ₹.");
+          firstInvalid = firstInvalid || els.customerRateInput;
+        }
+
+        if (firstInvalid) {
+          firstInvalid.focus();
+          return;
+        }
+
+        const wasEditing = Boolean(editingCustomerId);
+        const roundedRate = Math.round(rate * 100) / 100;
+
+        if (wasEditing) {
+          const customer = getCustomer(editingCustomerId);
+          if (!customer) {
+            closeCustomerModal();
+            showToast("Customer could not be found.", "error");
+            return;
+          }
+          customer.name = name;
+          customer.phone = phone;
+          customer.rate = roundedRate;
+          customer.notes = notes;
+        } else {
+          state.customers.push({
+            id: uid(),
+            name: name,
+            phone: phone,
+            rate: roundedRate,
+            notes: notes,
+            months: {}
+          });
+          els.searchInput.value = "";
+          els.clearSearchBtn.classList.add("hidden");
+        }
+
+        const saved = persist();
+        closeCustomerModal();
+        renderHome();
+        if (activeCustomerId) {
+          renderCustomerView();
+        }
+        if (saved) {
+          showToast(wasEditing ? "Customer updated." : "Customer added.");
+        }
+      }
+
+      async function handleDeleteCustomer() {
+        if (!editingCustomerId) return;
+        const customer = getCustomer(editingCustomerId);
+        if (!customer) return;
+
+        const confirmed = await showConfirm({
+          title: "Delete customer?",
+          message: "This will permanently delete " + customer.name + " and all delivery records and bills for this customer. This cannot be undone.",
+          confirmText: "Delete",
+          destructive: true
+        });
+        if (!confirmed) return;
+
+        state.customers = state.customers.filter(function (item) {
+          return item.id !== customer.id;
+        });
+        const saved = persist();
+        closeCustomerModal();
+        showHome();
+        if (saved) {
+          showToast("Customer deleted.");
+        }
+      }
+
+      function openSettings() {
+        updateStorageInfo();
+        openModal(els.settingsModal);
+      }
+
+      function closeSettings() {
+        closeModal(els.settingsModal);
+        els.importFile.value = "";
+      }
+
+      function updateStorageInfo() {
+        const count = state.customers.length;
+        let sizeLabel = "0 B";
+        try {
+          const bytes = new Blob([JSON.stringify(state)]).size;
+          sizeLabel = bytes < 1024 ? bytes + " B" : (bytes / 1024).toFixed(1) + " KB";
+        } catch (error) {
+          sizeLabel = "";
+        }
+        const countLabel = count + (count === 1 ? " customer" : " customers");
+        els.storageInfo.textContent = countLabel + " saved on this device" + (sizeLabel ? " • " + sizeLabel : "");
+      }
+
+      function exportBackup() {
+        const payload = {
+          app: "Dabba Tracker",
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          data: state
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "dabba-tracker-backup-" + dateKey(new Date()) + ".json";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 1000);
+        showToast("Backup downloaded.");
+      }
+
+      async function handleImportSelection(event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+
+        let importedState = null;
+        try {
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+          importedState = normalizeState(parsed);
+          if (!importedState) {
+            throw new Error("Invalid backup");
+          }
+        } catch (error) {
+          els.importFile.value = "";
+          showToast("This file is not a valid Dabba Tracker backup.", "error");
+          return;
+        }
+
+        els.importFile.value = "";
+        const confirmed = await showConfirm({
+          title: "Import backup?",
+          message: "This will replace all customers and delivery records currently saved on this device. Export a current backup first if you need it.",
+          confirmText: "Import",
+          destructive: false
+        });
+        if (!confirmed) return;
+
+        state = importedState;
+        activeCustomerId = null;
+        closeSettings();
+        const saved = persist();
+        showHome();
+        if (saved) {
+          showToast("Backup imported successfully.");
+        }
+      }
+
+      function openModal(element) {
+        element.classList.remove("hidden");
+        updateModalLock();
+      }
+
+      function closeModal(element) {
+        element.classList.add("hidden");
+        updateModalLock();
+      }
+
+      function updateModalLock() {
+        const hasOpenModal = !els.customerModal.classList.contains("hidden") ||
+          !els.settingsModal.classList.contains("hidden") ||
+          !els.confirmModal.classList.contains("hidden");
+        document.body.classList.toggle("modal-open", hasOpenModal);
+      }
+
+      function showConfirm(options) {
+        if (confirmResolver) {
+          const previousResolver = confirmResolver;
+          confirmResolver = null;
+          previousResolver(false);
+        }
+
+        els.confirmTitle.textContent = options.title || "Are you sure?";
+        els.confirmMessage.textContent = options.message || "";
+        els.confirmOk.textContent = options.confirmText || "Confirm";
+        els.confirmOk.className = options.destructive
+          ? "btn-danger-3d flex min-h-[44px] items-center justify-center rounded-xl bg-[#dc2626] px-4 text-sm font-bold text-white transition hover:bg-[#b91c1c] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] focus-visible:ring-offset-2"
+          : "btn-dark-3d flex min-h-[44px] items-center justify-center rounded-xl bg-gray-950 px-4 text-sm font-bold text-white transition hover:bg-gray-800 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-900 focus-visible:ring-offset-2";
+
+        openModal(els.confirmModal);
+        window.setTimeout(function () {
+          if (options.destructive) {
+            els.confirmCancel.focus();
+          } else {
+            els.confirmOk.focus();
+          }
+        }, 30);
+
+        return new Promise(function (resolve) {
+          confirmResolver = resolve;
+        });
+      }
+
+      function resolveConfirm(value) {
+        if (!confirmResolver) return;
+        const resolver = confirmResolver;
+        confirmResolver = null;
+        closeModal(els.confirmModal);
+        resolver(value);
+      }
+
+      function showToast(message, type) {
+        window.clearTimeout(toastTimer);
+        els.toast.textContent = message;
+        els.toast.className = type === "error" ? "toast error" : "toast";
+        els.toast.classList.remove("hidden");
+        void els.toast.offsetWidth;
+        toastTimer = window.setTimeout(function () {
+          els.toast.classList.add("hidden");
+        }, 2800);
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
